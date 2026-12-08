@@ -1,0 +1,34 @@
+(* <logic::seq::iter::Iter<T> as std::iter::IteratorSpec> *)
+
+use seq.Seq
+
+type t_T
+
+type t_Iter_T = { f0: Seq.seq t_T }
+
+function view_Iter_T (self: t_Iter_T) : Seq.seq t_T = self.f0
+
+predicate produces_Iter_T [@inline:trivial] (self: t_Iter_T) (visited: Seq.seq t_T) (o: t_Iter_T) =
+  view_Iter_T self = Seq.(++) visited (view_Iter_T o)
+
+meta "rewrite_def" predicate produces_Iter_T
+
+meta "compute_max_steps" 1000000
+
+meta "select_lsinst" "all"
+
+constant _a : t_Iter_T
+
+constant _ab : Seq.seq t_T
+
+constant _b : t_Iter_T
+
+constant _bc : Seq.seq t_T
+
+constant _c : t_Iter_T
+
+function produces_trans_Iter_T (_a: t_Iter_T) (_ab: Seq.seq t_T) (_b: t_Iter_T) (_bc: Seq.seq t_T) (_c: t_Iter_T) : ()
+
+goal vc_produces_trans_Iter_T: produces_Iter_T _a _ab _b
+  -> produces_Iter_T _b _bc _c
+  -> ([@stop_split] [@expl:produces_trans ensures] produces_Iter_T _a (Seq.(++) _ab _bc) _c)

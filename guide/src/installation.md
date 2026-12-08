@@ -11,8 +11,13 @@ accompanying tools.
 Requirements to run the `INSTALL` script:
 
 - `cargo`
-- [`opam`](https://opam.ocaml.org/) to install `why3` and `why3find`.
-- `curl` to download provers: `alt-ergo`, `z3`, `cvc4`, `cvc5`.
+- [`opam`](https://opam.ocaml.org/) to install `why3`, `why3find` and the provers that have
+  no binary release for your platform (`colibri2` everywhere but on x86_64 Linux, `alt-ergo`
+  on aarch64 Linux).
+- `curl` to download provers: `alt-ergo`, `z3`, `cvc4`, `cvc5`, `colibri2`.
+- Where `colibri2` is built with Opam: the development files of [FLINT](https://flintlib.org/)
+  (version 3 or later), MPFR and GMP (e.g., `libflint-dev libmpfr-dev` on Debian/Ubuntu,
+  `flint-devel mpfr-devel` on Fedora, `brew install flint mpfr` on macOS).
 
 ```sh
 git clone https://github.com/creusot-rs/creusot
@@ -21,6 +26,11 @@ cd creusot
 ```
 
 See `./INSTALL --help` for options.
+
+Provers without a binary release for your platform are built from source with Opam,
+each in its own local switch under `$XDG_DATA_HOME/creusot/provers/` (on macOS:
+`~/.creusot/provers/`). You can instead install a prover by your own means and pass
+`--external <TOOL>` (e.g., `--external colibri2`) to use the version found in your `PATH`.
 
 Note that the `INSTALL` script will take a couple minutes to create
 a local Opam switch and then to install the many dependencies of `why3`.
@@ -119,10 +129,12 @@ To use a non-default location, set and export `CREUSOT_DATA_HOME` in your shell 
     `creusot-setup/src/tools_versions_urls.rs` (other versions may work but are not tested).
     Refer to their respective project pages for how to get them:
 
-    - [`alt-ergo`](https://alt-ergo.ocamlpro.com/) (downloadable binaries, also on Opam)
+    - [`alt-ergo`](https://alt-ergo.ocamlpro.com/) (downloadable binaries, except for aarch64 Linux; also on Opam)
     - [`z3`](https://github.com/Z3Prover/z3) (downloadable binaries, also on Opam)
     - [`cvc5`](https://cvc5.github.io/) (downloadable binaries)
     - [`cvc4`](https://cvc4.github.io/) (downloadable binaries)
+    - [`colibri2`](https://colibri.frama-c.com/) (downloadable binary for x86_64 Linux; also on Opam,
+        in a switch of its own since it conflicts with `alt-ergo`'s dependencies)
 
 ## Installed files
 
@@ -139,7 +151,7 @@ Everything Creusot needs to run.
     - `bin/` containing binaries.
 
         - `why3` and `why3find`
-        - Provers: `alt-ergo`, `z3`, `cvc5`, `cvc4`
+        - Provers: `alt-ergo`, `z3`, `cvc5`, `cvc4`, `colibri2`
 
     - `why3find.json`, the config file for Why3find (which is copied into new Creusot projects with
         `cargo creusot new` or `cargo creusot init`).
@@ -147,17 +159,6 @@ Everything Creusot needs to run.
     - `creusot_why3.conf`, the config file for Why3.
 
     - `share/why3find/packages/creusot/creusot/`: the Creusot prelude (a Coma library).
-
-- Only if you are installing a `X.Y.Z-dev` version, some additional configuration is required:
-
-    - `$HOME/.cargo/config.toml` containing a `[patch.crates-io]` section with a local path to `creusot-std`.
-
-        ```toml
-        [patch.crates-io]
-        creusot-std = { path = "/YOUR/PATH/TO/creusot/creusot-std" }
-        ```
-
-      As a shortcut, you can run `cargo creusot config --update` to set up this configuration.
 
 ## Why3
 
@@ -193,19 +194,26 @@ If you are just getting started with Creusot, we recommend that you install Creu
 from the default `master` branch.
 This is the "dev version" `X.Y.Z-dev` where `X.Y.Z` is the upcoming version number.
 The main benefit is to allow you to get fixes quicker if you run into issues.
+
 The drawback is that your projects must then depend on the dev version of
 the `creusot-std` crate. In particular, you cannot get it from crates.io,
-and you have to apply "patches" in the Cargo config. This is handled
-automatically by the installation instructions above (using `nix` or the `INSTALL` script),
-but if you are installing everything manually, or you want to double-check your installation,
+and you have to apply "patches" in the Cargo config.
+
+For the `nix` installation this is handled automatically.
+
+If you installed Creusot using the `INSTALL` script, or manually,
 if you have installed a `X.Y.Z-dev` version (`0.12.0-dev` or later),
-make sure to have a file `~/.cargo/config.toml` containing the following:
+you must initialize each Rust project where you want to use Creusot with
+a file `.cargo/config.toml` containing the following:
 
 ```toml
 [patch.crates-io]
 creusot-std = { path = "/YOUR/PATH/TO/creusot/creusot-std" }
 ```
 
+You can use the command `cargo creusot init` on your Rust project to do this automatically.
+
 We make a new release of Creusot every month, providing a clearly defined version
 for your projects to depend on (as opposed to having to remember a specific commit hash).
-This also enables getting the `creusot-std` crate from crates.io.
+This also enables getting the `creusot-std` crate from crates.io and avoids the above
+local configuration.

@@ -798,11 +798,6 @@ module M_impl_Queue_T__new (* Queue<T> *)
   
   function id (self: t_Authority) : t_Id
   
-  function index_Mapping_Authority_Id [@inline:trivial] (self: Map.map t_Authority t_Id) (a: t_Authority) : t_Id =
-    Map.get self a
-  
-  meta "rewrite_def" function index_Mapping_Authority_Id
-  
   function map_Authority (self: Seq.seq t_Authority) (m: Map.map t_Authority t_Id) : Seq.seq t_Id
   
   axiom map_Authority_spec:
@@ -811,7 +806,7 @@ module M_impl_Queue_T__new (* Queue<T> *)
   
   axiom map_Authority_spec'0:
     forall self: Seq.seq t_Authority, m: Map.map t_Authority t_Id [map_Authority self m]. forall i: int. 0 <= i
-          /\ i < Seq.length self -> Seq.get (map_Authority self m) i = index_Mapping_Authority_Id m (Seq.get self i)
+          /\ i < Seq.length self -> Seq.get (map_Authority self m) i = (@) m (Seq.get self i)
   
   predicate inv_Int [@inline:trivial] (_1: int) = true
   
@@ -1284,8 +1279,7 @@ module M_impl_Queue_T__new (* Queue<T> *)
                 = Seq.length statuses_mono_auth'0)
               /\ ([@stop_split] [@expl:map ensures #1] forall i'0: int. 0 <= i'0
                   /\ i'0 < Seq.length statuses_mono_auth'0
-                -> Seq.get (map_Authority statuses_mono_auth'0 f) i'0
-                = index_Mapping_Authority_Id f (Seq.get statuses_mono_auth'0 i'0)))
+                -> Seq.get (map_Authority statuses_mono_auth'0 f) i'0 = (@) f (Seq.get statuses_mono_auth'0 i'0)))
             /\ _dest = map_Authority statuses_mono_auth'0 f}-
           [ &statuses_mono_auth_wards'0 <- _dest ] s7) ] [ _ck -> (! any) ]
       | s7 = [ &_138 <- Seq.empty: Seq.seq t_T ] s8
@@ -1651,9 +1645,9 @@ module M_impl_Queue_T__try_dequeue (* Queue<T> *)
   
   meta "rewrite_def" predicate contains_Namespace
   
-  function namespaces (self: t_Tokens) : Set.set t_Namespace
+  function view_Tokens (self: t_Tokens) : Set.set t_Namespace
   
-  predicate contains (self: t_Tokens) (namespace: t_Namespace) = contains_Namespace (namespaces self) namespace
+  predicate contains (self: t_Tokens) (namespace: t_Namespace) = contains_Namespace (view_Tokens self) namespace
   
   function namespace_QueueInv_T (self: t_AtomicInvariantSC_QueueInv_T) : t_Namespace
   
@@ -4554,9 +4548,9 @@ module M_impl_Queue_T__try_enqueue (* Queue<T> *)
   
   meta "rewrite_def" predicate contains_Namespace
   
-  function namespaces (self: t_Tokens) : Set.set t_Namespace
+  function view_Tokens (self: t_Tokens) : Set.set t_Namespace
   
-  predicate contains (self: t_Tokens) (namespace: t_Namespace) = contains_Namespace (namespaces self) namespace
+  predicate contains (self: t_Tokens) (namespace: t_Namespace) = contains_Namespace (view_Tokens self) namespace
   
   function namespace_QueueInv_T (self: t_AtomicInvariantSC_QueueInv_T) : t_Namespace
   
@@ -7280,7 +7274,7 @@ module M_state__impl_Authority_T__alloc (* state::Authority<T> *)
   function map_Option_Excl_tup2_Seq_T_Int (self: t_Option_Excl_tup2_Seq_T_Int) (f: Map.map t_Excl_tup2_Seq_T_Int t_Option_Excl_tup2_Seq_T_Int) : t_Option_Option_Excl_tup2_Seq_T_Int
    = match self with
       | None -> None'0
-      | Some x -> Some'0 (Map.get f x)
+      | Some x -> Some'0 ((@) f x)
       end
   
   function op_Excl_tup2_Seq_T_Int (self: t_Excl_tup2_Seq_T_Int) (_other: t_Excl_tup2_Seq_T_Int) : t_Option_Excl_tup2_Seq_T_Int
@@ -7558,13 +7552,13 @@ module M_state__impl_Authority_T__update (* state::Authority<T> *)
   function map_Option_Option_Excl_tup2_Seq_T_Int (self: t_Option_Option_Excl_tup2_Seq_T_Int) (f: Map.map t_Option_Excl_tup2_Seq_T_Int t_Option_Option_Excl_tup2_Seq_T_Int) : t_Option_Option_Option_Excl_tup2_Seq_T_Int
    = match self with
       | None'0 -> None'1
-      | Some'0 x -> Some'1 (Map.get f x)
+      | Some'0 x -> Some'1 ((@) f x)
       end
   
   function map_Option_Excl_tup2_Seq_T_Int (self: t_Option_Excl_tup2_Seq_T_Int) (f: Map.map t_Excl_tup2_Seq_T_Int t_Option_Excl_tup2_Seq_T_Int) : t_Option_Option_Excl_tup2_Seq_T_Int
    = match self with
       | None -> None'0
-      | Some x -> Some'0 (Map.get f x)
+      | Some x -> Some'0 ((@) f x)
       end
   
   function op_Excl_tup2_Seq_T_Int (self: t_Excl_tup2_Seq_T_Int) (_other: t_Excl_tup2_Seq_T_Int) : t_Option_Excl_tup2_Seq_T_Int
@@ -7845,7 +7839,7 @@ module M_statuses__impl_Authority__alloc (* statuses::Authority *)
   function map_Option_SemiLattice_Int (self: t_Option_SemiLattice_Int) (f: Map.map t_SemiLattice_Int t_Option_SemiLattice_Int) : t_Option_Option_SemiLattice_Int
    = match self with
       | None -> None'0
-      | Some x -> Some'0 (Map.get f x)
+      | Some x -> Some'0 ((@) f x)
       end
   
   function join_Int (self: int) (other: int) : int
@@ -7952,10 +7946,10 @@ module M_statuses__impl_Authority__alloc (* statuses::Authority *)
   axiom rel_unit_AuthViewRel_Option_SemiLattice_Int_spec:
     forall a: t_Option_Option_SemiLattice_Int. rel_AuthViewRel_Option_SemiLattice_Int a unit_Option_SemiLattice_Int
   
-  function rel_none_AuthViewRel_Option_SemiLattice_Int (a: t_Option_Option_SemiLattice_Int) (f: t_Option_SemiLattice_Int) : ()
+  function rel_none_AuthViewRel_Option_SemiLattice_Int (_1: t_Option_Option_SemiLattice_Int) (f: t_Option_SemiLattice_Int) : ()
   
   axiom rel_none_AuthViewRel_Option_SemiLattice_Int_spec:
-    forall a: t_Option_Option_SemiLattice_Int, f: t_Option_SemiLattice_Int. rel_AuthViewRel_Option_SemiLattice_Int (None'0) f
+    forall _1: t_Option_Option_SemiLattice_Int, f: t_Option_SemiLattice_Int. rel_AuthViewRel_Option_SemiLattice_Int (None'0) f
   
   function rel_mono_AuthViewRel_Option_SemiLattice_Int (a: t_Option_Option_SemiLattice_Int) (f1: t_Option_SemiLattice_Int) (f2: t_Option_SemiLattice_Int) : ()
   
@@ -7989,15 +7983,10 @@ module M_statuses__impl_Authority__alloc (* statuses::Authority *)
   
   function val_View_AuthViewRel_Option_SemiLattice_Int (self: t_Resource_View_AuthViewRel_Option_SemiLattice_Int) : t_View_AuthViewRel_Option_SemiLattice_Int
   
-  function view_Resource_View_AuthViewRel_Option_SemiLattice_Int [@inline:trivial] (self: t_Resource_View_AuthViewRel_Option_SemiLattice_Int) : t_View_AuthViewRel_Option_SemiLattice_Int
-   = val_View_AuthViewRel_Option_SemiLattice_Int self
-  
-  meta "rewrite_def" function view_Resource_View_AuthViewRel_Option_SemiLattice_Int
-  
   let alloc_View_AuthViewRel_Option_SemiLattice_Int (r: t_View_AuthViewRel_Option_SemiLattice_Int)
     (return (x: t_Resource_View_AuthViewRel_Option_SemiLattice_Int)) = any
     [ return (result: t_Resource_View_AuthViewRel_Option_SemiLattice_Int) ->
-    {[@stop_split] [@expl:alloc ensures] view_Resource_View_AuthViewRel_Option_SemiLattice_Int result = r}
+    {[@stop_split] [@expl:alloc ensures] val_View_AuthViewRel_Option_SemiLattice_Int result = r}
       (! return {result}) ]
   
   let into_inner_Resource_View_AuthViewRel_Option_SemiLattice_Int
@@ -8052,7 +8041,7 @@ module M_statuses__impl_Authority__alloc (* statuses::Authority *)
   
   let from_resource_Option_SemiLattice_Int (r: t_Resource_View_AuthViewRel_Option_SemiLattice_Int)
     (return (x: tup2_Authority_Option_SemiLattice_Int_Fragment_Option_SemiLattice_Int)) =
-  {[@stop_split] [@expl:from_resource requires] auth_AuthViewRel_Option_SemiLattice_Int (view_Resource_View_AuthViewRel_Option_SemiLattice_Int r)
+  {[@stop_split] [@expl:from_resource requires] auth_AuthViewRel_Option_SemiLattice_Int (val_View_AuthViewRel_Option_SemiLattice_Int r)
     <> None'0}
     any
     [ return (result: tup2_Authority_Option_SemiLattice_Int_Fragment_Option_SemiLattice_Int) ->
@@ -8061,9 +8050,9 @@ module M_statuses__impl_Authority__alloc (* statuses::Authority *)
           = id_View_AuthViewRel_Option_SemiLattice_Int r
         /\ id_Option_SemiLattice_Int'0 result.f1'1 = id_View_AuthViewRel_Option_SemiLattice_Int r)
       /\ ([@stop_split] [@expl:from_resource ensures #1] view_Authority_Option_SemiLattice_Int result.f0'1
-        = unwrap_Option_Option_SemiLattice_Int (auth_AuthViewRel_Option_SemiLattice_Int (view_Resource_View_AuthViewRel_Option_SemiLattice_Int r)))
+        = unwrap_Option_Option_SemiLattice_Int (auth_AuthViewRel_Option_SemiLattice_Int (val_View_AuthViewRel_Option_SemiLattice_Int r)))
       /\ ([@stop_split] [@expl:from_resource ensures #2] view_Fragment_Option_SemiLattice_Int result.f1'1
-      = frag_AuthViewRel_Option_SemiLattice_Int (view_Resource_View_AuthViewRel_Option_SemiLattice_Int r))}
+      = frag_AuthViewRel_Option_SemiLattice_Int (val_View_AuthViewRel_Option_SemiLattice_Int r))}
       (! return {result}) ]
   
   predicate resolve_Fragment_Option_SemiLattice_Int (_1: t_Fragment_Option_SemiLattice_Int)
@@ -8198,7 +8187,7 @@ module M_statuses__impl_Authority__frag_lemma (* statuses::Authority *)
   function map_Option_SemiLattice_Int (self: t_Option_SemiLattice_Int) (f: Map.map t_SemiLattice_Int t_Option_SemiLattice_Int) : t_Option_Option_SemiLattice_Int
    = match self with
       | None -> None'0
-      | Some x -> Some'0 (Map.get f x)
+      | Some x -> Some'0 ((@) f x)
       end
   
   function join_Int (self: int) (other: int) : int
@@ -8418,7 +8407,7 @@ module M_statuses__impl_Authority__get_fragment (* statuses::Authority *)
   function map_Option_SemiLattice_Int (self: t_Option_SemiLattice_Int) (f: Map.map t_SemiLattice_Int t_Option_SemiLattice_Int) : t_Option_Option_SemiLattice_Int
    = match self with
       | None -> None'0
-      | Some x -> Some'0 (Map.get f x)
+      | Some x -> Some'0 ((@) f x)
       end
   
   function join_Int (self: int) (other: int) : int
@@ -8620,7 +8609,7 @@ module M_statuses__impl_Authority__increase (* statuses::Authority *)
   function map_Option_SemiLattice_Int (self: t_Option_SemiLattice_Int) (f: Map.map t_SemiLattice_Int t_Option_SemiLattice_Int) : t_Option_Option_SemiLattice_Int
    = match self with
       | None -> None'0
-      | Some x -> Some'0 (Map.get f x)
+      | Some x -> Some'0 ((@) f x)
       end
   
   function join_Int (self: int) (other: int) : int
@@ -8863,7 +8852,7 @@ module M_tokens__impl_Authority_T__alloc (* tokens::Authority<T> *)
   function map_Option_Excl_Option_T (self: t_Option_Excl_Option_T) (f: Map.map t_Excl_Option_T t_Option_Excl_Option_T) : t_Option_Option_Excl_Option_T
    = match self with
       | None'0 -> None'2
-      | Some'0 x -> Some'2 (Map.get f x)
+      | Some'0 x -> Some'2 ((@) f x)
       end
   
   function op_Excl_Option_T (self: t_Excl_Option_T) (_other: t_Excl_Option_T) : t_Option_Excl_Option_T = None'0
@@ -8887,7 +8876,7 @@ module M_tokens__impl_Authority_T__alloc (* tokens::Authority<T> *)
       = op_Option_Excl_Option_T b a
   
   function lookup_Int [@inline:trivial] (self: t_FMap_Int_Excl_Option_T) (k: int) : t_Option_Excl_Option_T =
-    Map.get (to_mapping_Int self) k
+    (@) (to_mapping_Int self) k
   
   meta "rewrite_def" function lookup_Int
   
@@ -8988,10 +8977,10 @@ module M_tokens__impl_Authority_T__alloc (* tokens::Authority<T> *)
   axiom rel_unit_AuthViewRel_FMap_Int_Excl_Option_T_spec:
     forall a: t_Option_FMap_Int_Excl_Option_T. rel_AuthViewRel_FMap_Int_Excl_Option_T a unit_FMap_Int_Excl_Option_T
   
-  function rel_none_AuthViewRel_FMap_Int_Excl_Option_T (a: t_Option_FMap_Int_Excl_Option_T) (f: t_FMap_Int_Excl_Option_T) : ()
+  function rel_none_AuthViewRel_FMap_Int_Excl_Option_T (_1: t_Option_FMap_Int_Excl_Option_T) (f: t_FMap_Int_Excl_Option_T) : ()
   
   axiom rel_none_AuthViewRel_FMap_Int_Excl_Option_T_spec:
-    forall a: t_Option_FMap_Int_Excl_Option_T, f: t_FMap_Int_Excl_Option_T. rel_AuthViewRel_FMap_Int_Excl_Option_T (None'1) f
+    forall _1: t_Option_FMap_Int_Excl_Option_T, f: t_FMap_Int_Excl_Option_T. rel_AuthViewRel_FMap_Int_Excl_Option_T (None'1) f
   
   function rel_mono_AuthViewRel_FMap_Int_Excl_Option_T (a: t_Option_FMap_Int_Excl_Option_T) (f1: t_FMap_Int_Excl_Option_T) (f2: t_FMap_Int_Excl_Option_T) : ()
   
@@ -9025,15 +9014,10 @@ module M_tokens__impl_Authority_T__alloc (* tokens::Authority<T> *)
   
   function val_View_AuthViewRel_FMap_Int_Excl_Option_T (self: t_Resource_View_AuthViewRel_FMap_Int_Excl_Option_T) : t_View_AuthViewRel_FMap_Int_Excl_Option_T
   
-  function view_Resource_View_AuthViewRel_FMap_Int_Excl_Option_T [@inline:trivial] (self: t_Resource_View_AuthViewRel_FMap_Int_Excl_Option_T) : t_View_AuthViewRel_FMap_Int_Excl_Option_T
-   = val_View_AuthViewRel_FMap_Int_Excl_Option_T self
-  
-  meta "rewrite_def" function view_Resource_View_AuthViewRel_FMap_Int_Excl_Option_T
-  
   let alloc_View_AuthViewRel_FMap_Int_Excl_Option_T (r: t_View_AuthViewRel_FMap_Int_Excl_Option_T)
     (return (x: t_Resource_View_AuthViewRel_FMap_Int_Excl_Option_T)) = any
     [ return (result: t_Resource_View_AuthViewRel_FMap_Int_Excl_Option_T) ->
-    {[@stop_split] [@expl:alloc ensures] view_Resource_View_AuthViewRel_FMap_Int_Excl_Option_T result = r}
+    {[@stop_split] [@expl:alloc ensures] val_View_AuthViewRel_FMap_Int_Excl_Option_T result = r}
       (! return {result}) ]
   
   let into_inner_Resource_View_AuthViewRel_FMap_Int_Excl_Option_T
@@ -9088,7 +9072,7 @@ module M_tokens__impl_Authority_T__alloc (* tokens::Authority<T> *)
   
   let from_resource_FMap_Int_Excl_Option_T (r: t_Resource_View_AuthViewRel_FMap_Int_Excl_Option_T)
     (return (x: tup2_Authority_FMap_Int_Excl_Option_T_Fragment_FMap_Int_Excl_Option_T)) =
-  {[@stop_split] [@expl:from_resource requires] auth_AuthViewRel_FMap_Int_Excl_Option_T (view_Resource_View_AuthViewRel_FMap_Int_Excl_Option_T r)
+  {[@stop_split] [@expl:from_resource requires] auth_AuthViewRel_FMap_Int_Excl_Option_T (val_View_AuthViewRel_FMap_Int_Excl_Option_T r)
     <> None'1}
     any
     [ return (result: tup2_Authority_FMap_Int_Excl_Option_T_Fragment_FMap_Int_Excl_Option_T) ->
@@ -9097,9 +9081,9 @@ module M_tokens__impl_Authority_T__alloc (* tokens::Authority<T> *)
           = id_View_AuthViewRel_FMap_Int_Excl_Option_T r
         /\ id_FMap_Int_Excl_Option_T'0 result.f1'1 = id_View_AuthViewRel_FMap_Int_Excl_Option_T r)
       /\ ([@stop_split] [@expl:from_resource ensures #1] view_Authority_FMap_Int_Excl_Option_T result.f0'1
-        = unwrap_Option_FMap_Int_Excl_Option_T (auth_AuthViewRel_FMap_Int_Excl_Option_T (view_Resource_View_AuthViewRel_FMap_Int_Excl_Option_T r)))
+        = unwrap_Option_FMap_Int_Excl_Option_T (auth_AuthViewRel_FMap_Int_Excl_Option_T (val_View_AuthViewRel_FMap_Int_Excl_Option_T r)))
       /\ ([@stop_split] [@expl:from_resource ensures #2] view_Fragment_FMap_Int_Excl_Option_T result.f1'1
-      = frag_AuthViewRel_FMap_Int_Excl_Option_T (view_Resource_View_AuthViewRel_FMap_Int_Excl_Option_T r))}
+      = frag_AuthViewRel_FMap_Int_Excl_Option_T (val_View_AuthViewRel_FMap_Int_Excl_Option_T r))}
       (! return {result}) ]
   
   predicate resolve_Fragment_FMap_Int_Excl_Option_T (_1: t_Fragment_FMap_Int_Excl_Option_T)
@@ -9263,7 +9247,7 @@ module M_tokens__impl_TokenR_T__alloc (* tokens::TokenR<T> *)
   axiom len_Int_spec: forall self: t_FMap_Int_Excl_Option_T [len_Int self]. ge_log_Int (len_Int self) 0
   
   function lookup_Int [@inline:trivial] (self: t_FMap_Int_Excl_Option_T) (k: int) : t_Option_Excl_Option_T =
-    Map.get (to_mapping_Int self) k
+    (@) (to_mapping_Int self) k
   
   meta "rewrite_def" function lookup_Int
   
@@ -9310,7 +9294,7 @@ module M_tokens__impl_TokenR_T__alloc (* tokens::TokenR<T> *)
   function map_Option_Excl_Option_T (self: t_Option_Excl_Option_T) (f: Map.map t_Excl_Option_T t_Option_Excl_Option_T) : t_Option_Option_Excl_Option_T
    = match self with
       | None'0 -> None'2
-      | Some'0 x -> Some'2 (Map.get f x)
+      | Some'0 x -> Some'2 ((@) f x)
       end
   
   function op_Excl_Option_T (self: t_Excl_Option_T) (_other: t_Excl_Option_T) : t_Option_Excl_Option_T = None'0
@@ -9539,7 +9523,7 @@ module M_tokens__impl_TokenR_T__discard (* tokens::TokenR<T> *)
   axiom len_Int_spec: forall self: t_FMap_Int_Excl_Option_T [len_Int self]. ge_log_Int (len_Int self) 0
   
   function lookup_Int [@inline:trivial] (self: t_FMap_Int_Excl_Option_T) (k: int) : t_Option_Excl_Option_T =
-    Map.get (to_mapping_Int self) k
+    (@) (to_mapping_Int self) k
   
   meta "rewrite_def" function lookup_Int
   
@@ -9693,7 +9677,7 @@ module M_tokens__impl_TokenR_T__discard (* tokens::TokenR<T> *)
   function map_Option_Excl_Option_T (self: t_Option_Excl_Option_T) (f: Map.map t_Excl_Option_T t_Option_Excl_Option_T) : t_Option_Option_Excl_Option_T
    = match self with
       | None'0 -> None'2
-      | Some'0 x -> Some'2 (Map.get f x)
+      | Some'0 x -> Some'2 ((@) f x)
       end
   
   function op_Excl_Option_T (self: t_Excl_Option_T) (_other: t_Excl_Option_T) : t_Option_Excl_Option_T = None'0
@@ -10079,7 +10063,7 @@ module M_tokens__impl_TokenW_T__alloc (* tokens::TokenW<T> *)
   axiom len_Int_spec: forall self: t_FMap_Int_Excl_Option_T [len_Int self]. ge_log_Int (len_Int self) 0
   
   function lookup_Int [@inline:trivial] (self: t_FMap_Int_Excl_Option_T) (k: int) : t_Option_Excl_Option_T =
-    Map.get (to_mapping_Int self) k
+    (@) (to_mapping_Int self) k
   
   meta "rewrite_def" function lookup_Int
   
@@ -10126,7 +10110,7 @@ module M_tokens__impl_TokenW_T__alloc (* tokens::TokenW<T> *)
   function map_Option_Excl_Option_T (self: t_Option_Excl_Option_T) (f: Map.map t_Excl_Option_T t_Option_Excl_Option_T) : t_Option_Option_Excl_Option_T
    = match self with
       | None'0 -> None'2
-      | Some'0 x -> Some'2 (Map.get f x)
+      | Some'0 x -> Some'2 ((@) f x)
       end
   
   function op_Excl_Option_T (self: t_Excl_Option_T) (_other: t_Excl_Option_T) : t_Option_Excl_Option_T = None'0
@@ -10379,7 +10363,7 @@ module M_tokens__impl_TokenW_T__discard (* tokens::TokenW<T> *)
   axiom len_Int_spec: forall self: t_FMap_Int_Excl_Option_T [len_Int self]. ge_log_Int (len_Int self) 0
   
   function lookup_Int [@inline:trivial] (self: t_FMap_Int_Excl_Option_T) (k: int) : t_Option_Excl_Option_T =
-    Map.get (to_mapping_Int self) k
+    (@) (to_mapping_Int self) k
   
   meta "rewrite_def" function lookup_Int
   
@@ -10533,7 +10517,7 @@ module M_tokens__impl_TokenW_T__discard (* tokens::TokenW<T> *)
   function map_Option_Excl_Option_T (self: t_Option_Excl_Option_T) (f: Map.map t_Excl_Option_T t_Option_Excl_Option_T) : t_Option_Option_Excl_Option_T
    = match self with
       | None'0 -> None'2
-      | Some'0 x -> Some'2 (Map.get f x)
+      | Some'0 x -> Some'2 ((@) f x)
       end
   
   function op_Excl_Option_T (self: t_Excl_Option_T) (_other: t_Excl_Option_T) : t_Option_Excl_Option_T = None'0

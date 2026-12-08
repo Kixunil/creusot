@@ -18,11 +18,12 @@ use crate::{
         fmir,
         pearlite::{self, PIdent, Term, TermSort, TermWithTriggers},
         specification::{
-            PreContract, PreSignature, inherited_extern_spec, inputs_and_output, pre_sig_of,
+            ContractSource, PreContract, PreSignature, ProgramPurity, inherited_extern_spec,
+            inputs_and_output, pre_sig_of,
         },
         traits::Refinement,
     },
-    util::{erased_identity_for_item, parent_module},
+    util::{caller_bounds, erased_identity_for_item, parent_module},
     validate::AnfBlock,
 };
 use creusot_args::options::Options;
@@ -47,7 +48,7 @@ use rustc_middle::{
     mir::Promoted,
     thir,
     ty::{
-        self, Clause, FieldDef, GenericArg, GenericArgsRef, ParamEnv, Predicate, Ty, TyCtxt,
+        self, Clause, FieldDef, GenericArg, GenericArgs, ParamEnv, Predicate, Ty, TyCtxt,
         TypingEnv, TypingMode, Visibility,
     },
 };
@@ -573,12 +574,11 @@ impl<'tcx> TranslationCtx<'tcx> {
             .or_else(|| inherited_extern_spec(self, def_id))
         {
             let base_predicates =
-                self.tcx.param_env(def_id).caller_bounds().into_iter().map(Clause::as_predicate);
+                caller_bounds(self.tcx, self.tcx.param_env(def_id)).map(Clause::as_predicate);
             let additional_predicates = es.predicates_for(self.tcx, subst);
             let clauses =
                 base_predicates.chain(additional_predicates).map(Predicate::expect_clause);
-            let res = ParamEnv::new(self.tcx, self.mk_clauses_from_iter(clauses));
-            normalize_param_env_or_error(self.tcx, res, ObligationCause::dummy())
+            normalize_param_env_or_error(self.tcx, clauses.collect(), ObligationCause::dummy())
         } else {
             self.tcx.param_env(def_id)
         }
@@ -670,7 +670,10 @@ impl<'tcx> TranslationCtx<'tcx> {
             self.extern_specs.insert(
                 def_id,
                 ExternSpec {
-                    contract: PreContract::new_extern(),
+                    contract: PreContract::new(
+                        ProgramPurity::Impure,
+                        ContractSource::InheritedExtern,
+                    ),
                     inputs: Box::new([]),
                     output: Ty::new_bool(self.tcx), // dummy
                     additional_predicates,
@@ -725,7 +728,15 @@ impl<'tcx> TranslationCtx<'tcx> {
             use ErasureItem::*;
             match e {
                 FnErasure(erased, erasure) => {
-                    self.erased_local_defid.insert(erased, erasure);
+                    if self.erased_local_defid.insert(erased, erasure).is_some() {
+                        self.crash_and_error(
+                            self.def_span(erased),
+                            format!(
+                                "duplicate erasure declaration for {}",
+                                self.def_path_str(erased)
+                            ),
+                        )
+                    }
                     if !is_trusted(self.tcx, erased.to_def_id()) {
                         // erasure can't be None (`#[erasure(_)]` must be `#[trusted]`)
                         self.erasures_to_check.insert(erased);
@@ -858,7 +869,7 @@ pub fn crate_name(tcx: TyCtxt) -> why3::Symbol {
 pub struct Erasure<'tcx> {
     /// `DefId` of the trait method or standalone `fn` item
     /// For `#[erasure]` checking of calling functions.
-    pub def: (DefId, GenericArgsRef<'tcx>),
+    pub def: (DefId, GenericArgs<'tcx>),
     /// `true` for ghost arguments to erase
     pub erase_args: Vec<bool>,
 }
@@ -911,7 +922,7 @@ fn is_nonzero_sized<'tcx>(
                     nonzero_sized_cache,
                     inhabited_cache,
                     def,
-                    args,
+                    *args,
                 )
         }
         Tuple(tys) => {
@@ -957,7 +968,7 @@ fn is_nonzero_sized_adt<'tcx>(
     nonzero_sized_cache: &mut HashMap<Ty<'tcx>, bool>,
     inhabited_cache: &mut HashMap<Ty<'tcx>, bool>,
     def: &ty::AdtDef<'tcx>,
-    args: GenericArgsRef<'tcx>,
+    args: GenericArgs<'tcx>,
 ) -> bool {
     use rustc_type_ir::inherent::AdtDef;
     if def.is_enum() {
@@ -1039,7 +1050,7 @@ fn is_inhabited_<'tcx>(
         Adt(def, args) if def.is_box() => {
             is_inhabited_(tcx, typing_env, inhabited_cache, visited, args.type_at(0))
         }
-        Adt(def, args) => is_inhabited_adt(tcx, typing_env, inhabited_cache, visited, *def, args),
+        Adt(def, args) => is_inhabited_adt(tcx, typing_env, inhabited_cache, visited, *def, *args),
         Tuple(tys) => {
             tys.iter().all(|ty| is_inhabited_(tcx, typing_env, inhabited_cache, visited, ty))
         }
@@ -1057,7 +1068,7 @@ fn is_inhabited_adt<'tcx>(
     inhabited_cache: &HashMap<Ty<'tcx>, bool>,
     visited: &mut Vec<ty::AdtDef<'tcx>>,
     def: ty::AdtDef<'tcx>,
-    args: GenericArgsRef<'tcx>,
+    args: GenericArgs<'tcx>,
 ) -> bool {
     if visited.contains(&def) {
         return false;

@@ -1,8 +1,6 @@
 //! Generic permissions for accessing memory pointed to by pointers or within an interior mutable
 //! type.
 
-#[cfg(creusot)]
-use crate::resolve::structural_resolve;
 use crate::{invariant::GuardRef, prelude::*};
 
 /// Trait for the types that can be used in a [`Perm`].
@@ -75,10 +73,8 @@ pub trait PermTarget {
 #[opaque]
 pub struct Perm<C: ?Sized + PermTarget> {
     /// For variance
-    #[allow(unused)]
-    value: Snapshot<C::Value>,
-    #[allow(unused)]
-    objective: C::Objectiveness,
+    _value: Snapshot<C::Value>,
+    _objective: C::Objectiveness,
 }
 
 impl<C: ?Sized + PermTarget> Perm<C> {
@@ -143,7 +139,6 @@ impl<C: ?Sized + PermTarget> Perm<C> {
     #[trusted]
     #[check(ghost)]
     #[ensures(self.val_unsized() != other.val_unsized() ==> self.ward().is_disjoint(self.val_unsized(), other.ward(), other.val_unsized()))]
-    #[allow(unused_variables)]
     pub fn disjoint_lemma_shared(&self, other: &Self) {}
 
     /// If one owns two permissions in ghost code, then they correspond to different containers.
@@ -151,7 +146,6 @@ impl<C: ?Sized + PermTarget> Perm<C> {
     #[check(ghost)]
     #[ensures(self.ward().is_disjoint(self.val_unsized(), other.ward(), other.val_unsized()))]
     #[ensures(*self == ^self)]
-    #[allow(unused_variables)]
     pub fn disjoint_lemma(&mut self, other: &Self) {}
 }
 
@@ -164,9 +158,6 @@ impl<C: ?Sized + PermTarget> Resolve for Perm<C> {
 
     #[trusted]
     #[logic(prophetic)]
-    #[requires(inv(self))]
-    #[requires(structural_resolve(self))]
-    #[ensures(self.resolve())]
     fn resolve_coherence(self) {}
 }
 

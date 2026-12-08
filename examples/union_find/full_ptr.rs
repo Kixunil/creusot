@@ -15,7 +15,6 @@ mod implementation {
 
     impl PartialEq for Element {
         #[check(ghost)]
-        #[ensures(result == (self.deep_model() == other.deep_model()))]
         fn eq(&self, other: &Self) -> bool {
             std::ptr::addr_eq(self.0, other.0)
         }
@@ -195,7 +194,7 @@ mod implementation {
     #[ensures((^uf).domain() == uf.domain().add(result))]
     #[ensures((^uf).roots_map() == uf.roots_map().set(result, result))]
     #[ensures((^uf).payloads_map() == uf.payloads_map().set(result, payload))]
-    pub fn make<T>(mut uf: Ghost<&mut UnionFind<T>>, payload: T) -> Element {
+    pub fn make<T>(uf: Ghost<&mut UnionFind<T>>, payload: T) -> Element {
         let payload_snap = snapshot!(payload);
         let (ptr, perm) = Perm::new(Node::Root { rank: PeanoInt::new(), payload });
         let elt = Element(ptr as *mut ());

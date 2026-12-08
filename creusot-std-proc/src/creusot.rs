@@ -12,7 +12,7 @@ mod specs;
 pub(crate) use self::{
     constant::constant,
     derive::*,
-    erasure::erasure,
+    erasure::{erase, erasure},
     extern_spec::extern_spec,
     logic::{logic, pearlite},
     proof::{ghost, ghost_let, invariant, proof_assert, proof_assert_, snapshot},
@@ -135,6 +135,16 @@ impl Parse for MacroSemicolon {
 
 pub fn opaque(_: TS1, tokens: TS1) -> TS1 {
     let tokens = TokenStream::from(tokens);
+    // For logic functions, opacity is a modifier of `#[logic]`.
+    if !matches!(parse2(tokens.clone()), Ok(Item::Struct(_) | Item::Enum(_) | Item::Union(_))) {
+        return Error::new(
+            Span::call_site(),
+            "`#[opaque]` can only be applied to a struct, an enum or a union; \
+            to make a logic function opaque, use `#[logic(opaque)]`",
+        )
+        .into_compile_error()
+        .into();
+    }
     TS1::from(quote! {
         #[creusot::decl::opaque]
         #tokens
@@ -185,6 +195,7 @@ pub fn builtin(params: TS1, tokens: TS1) -> TS1 {
     TS1::from(quote! {
         #[creusot::builtin = #str]
         #asc
+        #[allow(unused_variables)]
         #tokens
     })
 }
@@ -194,6 +205,14 @@ pub fn intrinsic(params: TS1, tokens: TS1) -> TS1 {
     let tokens = TokenStream::from(tokens);
     TS1::from(quote! {
         #[creusot::intrinsic = #params]
+        #tokens
+    })
+}
+
+pub fn unspecified(_: TS1, tokens: TS1) -> TS1 {
+    let tokens = TokenStream::from(tokens);
+    TS1::from(quote! {
+        #[creusot::spec::unspecified]
         #tokens
     })
 }

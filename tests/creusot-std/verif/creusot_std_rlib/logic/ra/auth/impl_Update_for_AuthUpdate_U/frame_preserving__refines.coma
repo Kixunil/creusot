@@ -73,9 +73,9 @@ function rel_unit_AuthViewRel_R (a: t_Option_R) : () = ()
 
 axiom rel_unit_AuthViewRel_R_spec: forall a: t_Option_R. rel_AuthViewRel_R a unit_R
 
-function rel_none_AuthViewRel_R (a: t_Option_R) (f: t_R) : () = ()
+function rel_none_AuthViewRel_R (_1: t_Option_R) (f: t_R) : () = ()
 
-axiom rel_none_AuthViewRel_R_spec: forall a: t_Option_R, f: t_R. rel_AuthViewRel_R (None) f
+axiom rel_none_AuthViewRel_R_spec: forall _1: t_Option_R, f: t_R. rel_AuthViewRel_R (None) f
 
 function rel_mono_AuthViewRel_R (a: t_Option_R) (f1: t_R) (f2: t_R) : () = ()
 
@@ -128,14 +128,9 @@ type tup2_R_R = { f0'1: t_R; f1'1: t_R }
 
 function update_U (self: t_U) (from_auth: t_R) (from_frag: t_R) : tup2_R_R
 
-predicate index_Mapping_R_bool [@inline:trivial] (self: Map.map t_R bool) (a: t_R) = Map.get self a
-
-meta "rewrite_def" predicate index_Mapping_R_bool
-
 function such_that_R (p: Map.map t_R bool) : t_R
 
-axiom such_that_R_spec: forall p: Map.map t_R bool [such_that_R p]. (exists x: t_R. index_Mapping_R_bool p x)
-    -> index_Mapping_R_bool p (such_that_R p)
+axiom such_that_R_spec: forall p: Map.map t_R bool [such_that_R p]. (exists x: t_R. (@) p x) -> (@) p (such_that_R p)
 
 constant any_R: t_R = such_that_R (fun (_0: t_R) -> true)
 
@@ -148,7 +143,7 @@ type t_Option_Option_R = None'1 | Some'1 t_Option_R
 
 function map_Option_R (self: t_Option_R) (f: Map.map t_R t_Option_R) : t_Option_Option_R = match self with
     | None -> None'1
-    | Some x -> Some'1 (Map.get f x)
+    | Some x -> Some'1 ((@) f x)
     end
 
 function op_Option_R (self: t_Option_R) (other: t_Option_R) : t_Option_Option_R = match { f0'0 = self;
@@ -176,7 +171,7 @@ axiom factor_R_spec: forall self: t_R, factor: t_R [factor_R self factor]. incl_
     -> op_R factor (factor_R self factor) = Some self
 
 function update_AuthUpdate_U (self: t_AuthUpdate_U) (from: t_View_AuthViewRel_R) (_3: ()) : t_View_AuthViewRel_R =
-  let from_auth = unwrap_Option_R (auth_AuthViewRel_R from) in let {f0'1 = auth; f1'1 = frag} = update_U self.f0 from_auth (frag_AuthViewRel_R from) in let _ = frame_preserving_U self.f0 from_auth (frag_AuthViewRel_R from) (Some (factor_R from_auth (frag_AuthViewRel_R from))) in new_AuthViewRel_R (Some auth) frag
+  let from_auth = unwrap_Option_R (auth_AuthViewRel_R from) in let {f0'1 = auth; f1'1 = frag} = update_U self.f0 from_auth (frag_AuthViewRel_R from) in new_AuthViewRel_R (Some auth) frag
 
 axiom update_AuthUpdate_U_spec:
   forall self: t_AuthUpdate_U, from: t_View_AuthViewRel_R, _3: () [update_AuthUpdate_U self from _3]. premise_AuthUpdate_U self from

@@ -112,6 +112,7 @@ impl<R: RA> Update<R> for () {
     }
 
     #[logic(open, inline)]
+    #[requires(true)]
     fn update(self, from: R, _: ()) -> R {
         from
     }
@@ -179,7 +180,6 @@ impl<R: RA> LocalUpdate<R> for Snapshot<(R, R)> {
     }
 
     #[logic]
-    #[allow(unused)]
     #[requires(LocalUpdate::premise(self, from_auth, from_frag))]
     #[requires(Some(from_frag).op(frame) == Some(Some(from_auth)))]
     #[ensures({

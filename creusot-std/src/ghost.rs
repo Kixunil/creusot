@@ -30,9 +30,6 @@ pub use self::{
 };
 
 #[cfg(creusot)]
-pub use self::fn_ghost::{ErasedGhostFn, ErasedGhostFnArg};
-
-#[cfg(creusot)]
 use crate::resolve::{resolve, structural_resolve};
 
 use crate::{
@@ -178,7 +175,7 @@ impl<T: ?Sized> Ghost<T> {
     #[trusted]
     #[erasure(_)]
     #[check(ghost)]
-    #[requires(false)]
+    #[unspecified]
     pub fn conjure() -> Self {
         Ghost(PhantomData)
     }
@@ -300,7 +297,6 @@ impl Plain for bool {
     #[trusted]
     #[ensures(*result == *snap)]
     #[check(ghost)]
-    #[allow(unused_variables)]
     fn into_ghost(snap: Snapshot<Self>) -> Ghost<Self> {
         Ghost::conjure()
     }
@@ -310,7 +306,6 @@ impl<T> Plain for *const T {
     #[trusted]
     #[ensures(*result == *snap)]
     #[check(ghost)]
-    #[allow(unused_variables)]
     fn into_ghost(snap: Snapshot<Self>) -> Ghost<Self> {
         Ghost::conjure()
     }
@@ -320,7 +315,6 @@ impl<T> Plain for *mut T {
     #[trusted]
     #[ensures(*result == *snap)]
     #[check(ghost)]
-    #[allow(unused_variables)]
     fn into_ghost(snap: Snapshot<Self>) -> Ghost<Self> {
         Ghost::conjure()
     }

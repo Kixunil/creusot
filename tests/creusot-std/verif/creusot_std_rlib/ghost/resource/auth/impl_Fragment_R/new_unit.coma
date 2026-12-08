@@ -10,11 +10,6 @@ type t_View_AuthViewRel_R
 
 function val_View_AuthViewRel_R (self: t_Resource_View_AuthViewRel_R) : t_View_AuthViewRel_R
 
-function view_Resource_View_AuthViewRel_R [@inline:trivial] (self: t_Resource_View_AuthViewRel_R) : t_View_AuthViewRel_R
- = val_View_AuthViewRel_R self
-
-meta "rewrite_def" function view_Resource_View_AuthViewRel_R
-
 type t_Option_View_AuthViewRel_R = None | Some t_View_AuthViewRel_R
 
 type t_R
@@ -78,9 +73,9 @@ function rel_unit_AuthViewRel_R (a: t_Option_R) : ()
 
 axiom rel_unit_AuthViewRel_R_spec: forall a: t_Option_R. rel_AuthViewRel_R a unit_R
 
-function rel_none_AuthViewRel_R (a: t_Option_R) (f: t_R) : ()
+function rel_none_AuthViewRel_R (_1: t_Option_R) (f: t_R) : ()
 
-axiom rel_none_AuthViewRel_R_spec: forall a: t_Option_R, f: t_R. rel_AuthViewRel_R (None'0) f
+axiom rel_none_AuthViewRel_R_spec: forall _1: t_Option_R, f: t_R. rel_AuthViewRel_R (None'0) f
 
 function rel_mono_AuthViewRel_R (a: t_Option_R) (f1: t_R) (f2: t_R) : ()
 
@@ -131,13 +126,13 @@ function id_View_AuthViewRel_R (self: t_Resource_View_AuthViewRel_R) : t_Id
 
 let new_unit_View_AuthViewRel_R (id: t_Id) (return (x: t_Resource_View_AuthViewRel_R)) = any
   [ return (result: t_Resource_View_AuthViewRel_R) ->
-  {[@stop_split] [@expl:new_unit ensures] view_Resource_View_AuthViewRel_R result = unit_View_AuthViewRel_R
+  {[@stop_split] [@expl:new_unit ensures] val_View_AuthViewRel_R result = unit_View_AuthViewRel_R
     /\ id_View_AuthViewRel_R result = id}
     (! return {result}) ]
 
 type t_Fragment_R = { f0'0: t_Resource_View_AuthViewRel_R }
 
-function view_Fragment_R (self: t_Fragment_R) : t_R = frag_AuthViewRel_R (view_Resource_View_AuthViewRel_R self.f0'0)
+function view_Fragment_R (self: t_Fragment_R) : t_R = frag_AuthViewRel_R (val_View_AuthViewRel_R self.f0'0)
 
 function id_R (self: t_Fragment_R) : t_Id = id_View_AuthViewRel_R self.f0'0
 

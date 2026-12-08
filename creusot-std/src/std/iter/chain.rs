@@ -69,13 +69,9 @@ impl<A: IteratorSpec, B: IteratorSpec<Item = A::Item>> IteratorSpec for Chain<A,
     }
 
     #[logic(law)]
-    #[ensures(self.produces(Seq::empty(), self))]
     fn produces_refl(self) {}
 
     #[logic(law, prophetic)]
-    #[requires(x.produces(xy, y))]
-    #[requires(y.produces(yz, z))]
-    #[ensures(x.produces(xy.concat(yz), z))]
     fn produces_trans(x: Self, xy: Seq<Self::Item>, y: Self, yz: Seq<Self::Item>, z: Self) {
         let _ = chain_produces_inner_trans::<A, B>;
     }
@@ -130,27 +126,14 @@ impl<A: DoubleEndedIteratorSpec, B: DoubleEndedIteratorSpec<Item = A::Item>> Dou
     }
 
     #[logic(law)]
-    #[ensures(self.produces_back(Seq::empty(), self))]
     fn produces_back_refl(self) {}
 
     #[logic(law, prophetic)]
-    #[requires(x.produces_back(xy, y))]
-    #[requires(y.produces_back(yz, z))]
-    #[ensures(x.produces_back(xy.concat(yz), z))]
     fn produces_back_trans(x: Self, xy: Seq<Self::Item>, y: Self, yz: Seq<Self::Item>, z: Self) {
         let _ = chain_produces_inner_back_trans::<A, B>;
     }
 
     #[logic(law)]
-    #[requires(Self::size_hint.postcondition((self,), r))]
-    #[ensures(forall<s: Seq<Self::Item>, i: &mut Self>
-        self.produces_back(s, *i) && i.completed_back() ==> r.0@ <= s.len())]
-    #[ensures(match r.1 {
-        Some(r) => {
-            forall<s: Seq<Self::Item>, i: Self> self.produces_back(s, i) ==> s.len() <= r@
-        }
-        None => true
-    })]
     fn size_hint_back_spec(&self, r: (usize, Option<usize>)) {}
 }
 

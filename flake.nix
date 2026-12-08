@@ -1,6 +1,6 @@
 {
   inputs = {
-    nixpkgs.url = "nixpkgs/nixos-26.05";
+    nixpkgs.url = "nixpkgs/nixos-26.11";
     flake-parts.url = "github:hercules-ci/flake-parts";
 
     crane.url = "github:ipetkov/crane";
@@ -39,6 +39,12 @@
           };
 
           pins = {
+            # NOTE: Must be a release available here: http://caml.inria.fr/pub/distrib
+            ocaml = {
+              version = "5.5.2";
+              sha256 = "sha256-VQPhuq2LYl2jXx/nHUdVgBT6NiU65fGiLMOhj6sEHg0=";
+            };
+
             why3 = {
               version = "05bf4ddf55cb3042f34c3bc0ed3aff56a226978a";
               sha256 = "sha256-/ISuF95qeeolPLfflq/Y5OrlYqmbQzeaTPXRLvpwG5I=";
@@ -57,6 +63,11 @@
             alt-ergo-free = {
               version = "2.4.3";
               sha256 = "sha256-ksVP9HH9pY+T6Es/wgC9pGd805AGw1e1vgfVlNGCXG8=";
+            };
+
+            colibri2 = {
+              version = "0.7.1";
+              sha256 = "sha256-XwmAwgmCtEXhQXg8YoAWW0nFMTNnQoccHMISj99Tsmg=";
             };
 
             cvc4 = {
@@ -116,7 +127,7 @@
                 });
             in
             {
-              inherit (pkgs.creusot) prelude creusot;
+              inherit (pkgs.creusot) prelude creusot why3;
 
               default = mkCreusot { isFree = false; };
               free = mkCreusot { isFree = true; };

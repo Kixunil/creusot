@@ -14,25 +14,16 @@ use core::marker::PhantomData;
 /// # use creusot_std::{logic::Mapping, prelude::*};
 /// let value = snapshot!(4);
 /// let map: Snapshot<Mapping<Int, Int>> = snapshot!(|n| if n % 2 == 0 { 0 } else { *value });
-/// proof_assert!(map.get(1) == 4);
+/// proof_assert!(map[1] == 4);
 /// ```
 #[builtin("map.Map.map")]
 #[trusted(positive(B))]
 pub struct Mapping<A: ?Sized, B>(PhantomData<fn(&A) -> B>);
 
 impl<A: ?Sized, B> Mapping<A, B> {
-    /// Get the value associated with `a` in the map.
-    #[logic]
-    #[builtin("map.Map.get")]
-    #[allow(unused_variables)]
-    pub fn get(self, a: A) -> B {
-        dead
-    }
-
     /// Returns a new mapping, where `a` is now mapped to `b`.
     #[logic]
     #[builtin("map.Map.set")]
-    #[allow(unused_variables)]
     pub fn set(self, a: A, b: B) -> Self {
         dead
     }
@@ -40,7 +31,6 @@ impl<A: ?Sized, B> Mapping<A, B> {
     /// Create a mapping, where every value of type `a` is mapped to `b`.
     #[logic]
     #[builtin("map.Const.const")]
-    #[allow(unused_variables)]
     pub fn cst(b: B) -> Self {
         dead
     }
@@ -52,7 +42,6 @@ impl<A: ?Sized, B> Mapping<A, B> {
     /// This is in fact equivalent with normal equality.
     #[logic]
     #[builtin("map.MapExt.(==)")]
-    #[allow(unused_variables)]
     pub fn ext_eq(self, x: Self) -> bool {
         dead
     }
@@ -61,8 +50,10 @@ impl<A: ?Sized, B> Mapping<A, B> {
 impl<A: ?Sized, B> IndexLogic<A> for Mapping<A, B> {
     type Item = B;
 
-    #[logic(open, inline)]
+    /// Get the value associated with `a` in the map.
+    #[logic]
+    #[builtin("(@)")]
     fn index_logic(self, a: A) -> B {
-        self.get(a)
+        dead
     }
 }

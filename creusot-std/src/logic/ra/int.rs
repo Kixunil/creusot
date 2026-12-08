@@ -10,17 +10,14 @@ impl RA for Int {
     }
 
     #[logic(open)]
-    #[ensures(result == (exists<factor> self.op(factor) == Some(other)))]
     fn incl(self, other: Self) -> bool {
         true
     }
 
     #[logic(law)]
-    #[ensures(a.op(b) == b.op(a))]
     fn commutative(a: Self, b: Self) {}
 
     #[logic]
-    #[ensures(a.op(b).and_then_logic(|ab: Self| ab.op(c)) == b.op(c).and_then_logic(|bc| a.op(bc)))]
     fn associative(a: Self, b: Self, c: Self) {}
 
     #[logic(open, inline)]
@@ -37,17 +34,9 @@ impl RA for Int {
     fn core_idemp(self) {}
 
     #[logic]
-    #[requires(i.op(i) == Some(i))]
-    #[requires(i.op(self) == Some(self))]
-    #[ensures(match self.core() {
-        Some(c) => i.incl(c),
-        None => false,
-    })]
     fn core_is_maximal_idemp(self, i: Self) {}
 
     #[logic(open)]
-    #[ensures(result == (forall<x, y> self.op(x) != None ==>
-        self.op(x) == self.op(y) ==> x == y))]
     fn cancelable(self) -> bool {
         true
     }
@@ -55,20 +44,16 @@ impl RA for Int {
 
 impl UnitRA for Int {
     #[logic(open, inline)]
-    #[ensures(forall<x: Self> #[trigger(x.op(result))] x.op(result) == Some(x))]
     fn unit() -> Self {
         0
     }
 
     #[logic(open, inline)]
-    #[ensures(self.core() == Some(result))]
     fn core_total(self) -> Self {
         0
     }
 
     #[logic]
-    #[ensures(self.core_total().op(self.core_total()) == Some(self.core_total()))]
-    #[ensures(self.core_total().op(self) == Some(self))]
     fn core_total_idemp(self) {}
 }
 

@@ -187,14 +187,14 @@ impl<T> FSet<T> {
     /// Returns the union of sets `f(t)` over all `t: T`.
     #[logic(opaque)]
     #[ensures(forall<y: U> #[trigger(result.contains(&y))]
-        result.contains(&y) == exists<x: T> self.contains(&x) && f.get(x).contains(&y))]
+        result.contains(&y) == exists<x: T> self.contains(&x) && f[x].contains(&y))]
     #[variant(self.len())]
     pub fn unions<U>(self, f: Mapping<T, FSet<U>>) -> FSet<U> {
         if self.len() == 0 {
             FSet::empty()
         } else {
             let x = self.peek();
-            f.get(x).union(self.remove(x).unions(f))
+            f[x].union(self.remove(x).unions(f))
         }
     }
 
@@ -225,14 +225,14 @@ impl<T> FSet<T> {
     pub fn cons(s: FSet<T>, ss: FSet<Seq<T>>) -> FSet<Seq<T>> {
         proof_assert!(forall<x:T, xs: Seq<T>> xs.cons(x).tail() == xs);
         proof_assert!(forall<xs: Seq<T>> 0 < xs.len() ==> xs.tail().cons(xs[0]) == xs);
-        s.unions(|x| ss.map(|xs: Seq<_>| xs.cons(x)))
+        s.unions(|x| ss.map(|xs| xs.cons(x)))
     }
 
     /// Returns the set of concatenations of a sequence in `s` and a sequence in `t`.
     #[logic(open)]
     #[ensures(forall<xs: Seq<T>> result.contains(&xs) == (exists<ys: Seq<T>, zs: Seq<T>> s.contains(&ys) && t.contains(&zs) && xs == ys.concat(zs)))]
     pub fn concat(s: FSet<Seq<T>>, t: FSet<Seq<T>>) -> FSet<Seq<T>> {
-        s.unions(|ys: Seq<_>| t.map(|zs| ys.concat(zs)))
+        s.unions(|ys| t.map(|zs| ys.concat(zs)))
     }
 
     /// Returns the set of sequences of length `n` whose elements are in `self`.
@@ -271,7 +271,7 @@ impl<T> FSet<T> {
     /// Distributivity of `unions` over `union`.
     #[logic]
     #[ensures(self.union(other).unions(f) == self.unions(f).union(other.unions(f)))]
-    #[ensures(self.unions(|x| f.get(x).union(g.get(x))) == self.unions(f).union(self.unions(g)))]
+    #[ensures(self.unions(|x| f[x].union(g[x])) == self.unions(f).union(self.unions(g)))]
     pub fn unions_union<U>(self, other: Self, f: Mapping<T, FSet<U>>, g: Mapping<T, FSet<U>>) {}
 
     /// Distributivity of `map` over `union`.
@@ -297,7 +297,7 @@ impl<T> FSet<T> {
     }
 
     /// Distributivity of `replicate` over `union`.
-    #[logic]
+    #[logic(opaque)]
     #[requires(0 <= n && 0 <= m)]
     #[ensures(self.replicate(n + m) == FSet::concat(self.replicate(n), self.replicate(m)))]
     #[variant(n)]

@@ -5,7 +5,7 @@
 //! compiler. This lifetime is represented by a `LifetimeToken` object.
 
 #[cfg(creusot)]
-use crate::{ghost::Objective, resolve::structural_resolve};
+use crate::ghost::Objective;
 use crate::{
     ghost::{FnGhost, NotObjective, Plain, resource::Resource},
     invariant::{Guard, GuardRef, Guarded},
@@ -34,7 +34,6 @@ impl Clone for Lifetime {
 impl Plain for Lifetime {
     #[check(ghost)]
     #[ensures(*result == *snap)]
-    #[allow(unused_variables)]
     fn into_ghost(snap: Snapshot<Self>) -> Ghost<Self> {
         let s: Snapshot<Id> = snapshot!(snap.0);
         ghost!(Self(s.into_ghost().into_inner()))
@@ -215,9 +214,6 @@ impl<T> Resolve for FullBorrow<T> {
 
     #[trusted]
     #[logic(prophetic)]
-    #[requires(inv(self))]
-    #[requires(structural_resolve(self))]
-    #[ensures(self.resolve())]
     fn resolve_coherence(self) {}
 }
 
@@ -271,7 +267,6 @@ impl<T> FullBorrow<T> {
     #[ensures(result.0.cur() == *x)]
     #[ensures(result.0.lft() == *lft && result.1.lft() == *lft)]
     #[ensures(^result.0 == ^result.1)]
-    #[allow(unused_variables)]
     pub fn new(x: Ghost<T>, lft: Snapshot<Lifetime>) -> (Ghost<Self>, Ghost<EndBorrow<T>>) {
         (Ghost::conjure(), Ghost::conjure())
     }
@@ -284,7 +279,6 @@ impl<T> FullBorrow<T> {
     #[ensures(result.inner == self)]
     #[ensures(result.guard() == *guard)]
     #[ensures((*guard).guards_ref(^self))]
-    #[allow(unused_variables)]
     pub fn add_guard<G: GuardRef<T>>(self, guard: Snapshot<G>) -> Guarded<Self, G> {
         unreachable!("ghost code only")
     }
@@ -297,7 +291,6 @@ impl<T> FullBorrow<T> {
     #[check(ghost)]
     #[requires(self.lft() == token.lft())]
     #[ensures(*result == self.cur())]
-    #[allow(unused_variables)]
     pub fn borrow<'a>(&'a self, token: &'a LifetimeToken) -> &'a T {
         unreachable!("ghost code only")
     }
@@ -319,7 +312,6 @@ impl<T> FullBorrow<T> {
     #[ensures((^self).lft() == self.lft())]
     #[ensures(^^self == ^*self)]
     #[ensures((*self).cur() == *result && (^self).cur() == ^result)]
-    #[allow(unused_variables)]
     pub fn borrow_mut<'a>(&'a mut self, token: &'a LifetimeToken) -> &'a mut T {
         unreachable!("ghost code only")
     }
@@ -337,7 +329,6 @@ impl<T> FullBorrow<T> {
         f.postcondition_once((b,), res)
     )]
     #[ensures(result.lft() == self.lft())]
-    #[allow(unused_variables)]
     pub fn map<U, F>(self, f: F, token: &LifetimeToken) -> FullBorrow<U>
     where
         F: for<'a> FnOnce(&'a mut T) -> &'a mut U + FnGhost,
@@ -375,7 +366,6 @@ macro_rules! tuple_split {
             $(
                 #[ensures(result.$idx.lft() == self.lft())]
             )+
-            #[allow(unused_variables)]
             pub fn $map_split<$($name,)+ F>(self, f: F, token: &LifetimeToken) -> ($(FullBorrow<$name>,)+)
             where
                 F: for<'a> FnOnce(&'a mut T0) -> ($(&'a mut $name,)+) + FnGhost,
@@ -419,7 +409,6 @@ impl<T> EndBorrow<T> {
     #[check(ghost)]
     #[requires(self.lft() == lft_dead.lft())]
     #[ensures(result == ^self)]
-    #[allow(unused_variables)]
     pub fn get(self, lft_dead: LifetimeDead) -> T {
         unreachable!("ghost code only")
     }

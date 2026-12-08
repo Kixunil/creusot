@@ -233,7 +233,7 @@ module M_parallel_add
   function map_Option_tup2_PositiveReal_Int (self: t_Option_tup2_PositiveReal_Int) (f: Map.map tup2_PositiveReal_Int t_Option_tup2_PositiveReal_Int) : t_Option_Option_tup2_PositiveReal_Int
    = match self with
       | None -> None'0
-      | Some x -> Some'0 (Map.get f x)
+      | Some x -> Some'0 ((@) f x)
       end
   
   type t_Option_PositiveReal = None'1 | Some'1 t_PositiveReal
@@ -460,7 +460,7 @@ module M_parallel_add
   function map_Option_Option_tup2_PositiveReal_Int (self: t_Option_Option_tup2_PositiveReal_Int) (f: Map.map t_Option_tup2_PositiveReal_Int t_Option_Option_tup2_PositiveReal_Int) : t_Option_Option_Option_tup2_PositiveReal_Int
    = match self with
       | None'0 -> None'3
-      | Some'0 x -> Some'3 (Map.get f x)
+      | Some'0 x -> Some'3 ((@) f x)
       end
   
   function op_Option_Option_tup2_PositiveReal_Int (self: t_Option_Option_tup2_PositiveReal_Int) (other: t_Option_Option_tup2_PositiveReal_Int) : t_Option_Option_Option_tup2_PositiveReal_Int
@@ -1184,9 +1184,9 @@ module M_parallel_add
   
   meta "rewrite_def" predicate contains_Namespace
   
-  function namespaces (self: t_Tokens) : Set.set t_Namespace
+  function view_Tokens (self: t_Tokens) : Set.set t_Namespace
   
-  predicate contains (self: t_Tokens) (namespace: t_Namespace) = contains_Namespace (namespaces self) namespace
+  predicate contains (self: t_Tokens) (namespace: t_Namespace) = contains_Namespace (view_Tokens self) namespace
   
   predicate precondition_closure0 (self: closure0'2) (args: MutBorrow.t t_PAInv) =
     let inv = args in forall bor_self: MutBorrow.t closure0'2. bor_self.current = self /\ inv_closure0'0 bor_self.final

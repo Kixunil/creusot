@@ -42,7 +42,6 @@ impl Plain for Int {
     #[trusted]
     #[ensures(*result == *snap)]
     #[check(ghost)]
-    #[allow(unused_variables)]
     fn into_ghost(snap: Snapshot<Self>) -> Ghost<Self> {
         Ghost::conjure()
     }
@@ -56,7 +55,6 @@ macro_rules! cast_int {
             #[check(ghost)]
             #[requires($t::MIN@ <= self && self <= $t::MAX@)]
             #[logic_alias(Int::$f_log)]
-            #[allow(unused_variables)]
             fn into(self) -> $t {
                 panic!()
             }
@@ -89,7 +87,6 @@ impl Int {
     /// ```
     #[logic]
     #[builtin("int.Power.power")]
-    #[allow(unused_variables)]
     pub fn pow(self, p: Int) -> Int {
         dead
     }
@@ -104,7 +101,6 @@ impl Int {
     /// ```
     #[logic]
     #[builtin("bv.Pow2int.pow2")]
-    #[allow(unused_variables)]
     pub fn pow2(self) -> Int {
         dead
     }
@@ -119,7 +115,6 @@ impl Int {
     /// ```
     #[logic]
     #[builtin("int.MinMax.max")]
-    #[allow(unused_variables)]
     pub fn max(self, x: Int) -> Int {
         dead
     }
@@ -134,7 +129,6 @@ impl Int {
     /// ```
     #[logic]
     #[builtin("int.MinMax.min")]
-    #[allow(unused_variables)]
     pub fn min(self, x: Int) -> Int {
         dead
     }
@@ -149,7 +143,6 @@ impl Int {
     /// ```
     #[logic]
     #[builtin("int.EuclideanDivision.div")]
-    #[allow(unused_variables)]
     pub fn div_euclid(self, d: Int) -> Int {
         dead
     }
@@ -164,7 +157,6 @@ impl Int {
     /// ```
     #[logic]
     #[builtin("int.EuclideanDivision.mod")]
-    #[allow(unused_variables)]
     pub fn rem_euclid(self, d: Int) -> Int {
         dead
     }
@@ -210,7 +202,6 @@ impl AddLogic for Int {
     type Output = Self;
     #[logic]
     #[builtin("int.Int.(+)")]
-    #[allow(unused_variables)]
     fn add_logic(self, other: Self) -> Self {
         dead
     }
@@ -220,7 +211,6 @@ impl SubLogic for Int {
     type Output = Self;
     #[logic]
     #[builtin("int.Int.(-)")]
-    #[allow(unused_variables)]
     fn sub_logic(self, other: Self) -> Self {
         dead
     }
@@ -230,7 +220,6 @@ impl MulLogic for Int {
     type Output = Self;
     #[logic]
     #[builtin("int.Int.(*)")]
-    #[allow(unused_variables)]
     fn mul_logic(self, other: Self) -> Self {
         dead
     }
@@ -240,7 +229,6 @@ impl DivLogic for Int {
     type Output = Self;
     #[logic]
     #[builtin("int.ComputerDivision.div")]
-    #[allow(unused_variables)]
     fn div_logic(self, other: Self) -> Self {
         dead
     }
@@ -250,7 +238,6 @@ impl RemLogic for Int {
     type Output = Self;
     #[logic]
     #[builtin("int.ComputerDivision.mod")]
-    #[allow(unused_variables)]
     fn rem_logic(self, other: Self) -> Self {
         dead
     }
@@ -287,7 +274,6 @@ impl Int {
     #[check(ghost)]
     #[ensures(*result == value@)]
     #[allow(unreachable_code)]
-    #[allow(unused_variables)]
     pub fn new(value: i128) -> Ghost<Self> {
         Ghost::conjure()
     }
@@ -318,7 +304,6 @@ impl PartialEq for Int {
     #[trusted]
     #[check(ghost)]
     #[ensures(result == (*self == *other))]
-    #[allow(unused_variables)]
     fn eq(&self, other: &Self) -> bool {
         panic!()
     }
@@ -334,7 +319,6 @@ impl PartialOrd for Int {
     #[trusted]
     #[check(ghost)]
     #[ensures(result == Some((*self).cmp_log(*other)))]
-    #[allow(unused_variables)]
     fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
         panic!()
     }
@@ -342,7 +326,6 @@ impl PartialOrd for Int {
     #[trusted]
     #[check(ghost)]
     #[ensures(result == (*self < *other))]
-    #[allow(unused_variables)]
     fn lt(&self, other: &Self) -> bool {
         panic!()
     }
@@ -350,7 +333,6 @@ impl PartialOrd for Int {
     #[trusted]
     #[check(ghost)]
     #[ensures(result == (*self <= *other))]
-    #[allow(unused_variables)]
     fn le(&self, other: &Self) -> bool {
         panic!()
     }
@@ -358,7 +340,6 @@ impl PartialOrd for Int {
     #[trusted]
     #[check(ghost)]
     #[ensures(result == (*self > *other))]
-    #[allow(unused_variables)]
     fn gt(&self, other: &Self) -> bool {
         panic!()
     }
@@ -366,7 +347,6 @@ impl PartialOrd for Int {
     #[trusted]
     #[check(ghost)]
     #[ensures(result == (*self >= *other))]
-    #[allow(unused_variables)]
     fn ge(&self, other: &Self) -> bool {
         panic!()
     }
@@ -377,7 +357,6 @@ impl Add for Int {
     #[trusted]
     #[check(ghost)]
     #[ensures(result == self + other)]
-    #[allow(unused_variables)]
     fn add(self, other: Int) -> Self {
         panic!()
     }
@@ -388,7 +367,6 @@ impl Sub for Int {
     #[trusted]
     #[check(ghost)]
     #[ensures(result == self - other)]
-    #[allow(unused_variables)]
     fn sub(self, other: Int) -> Self {
         panic!()
     }
@@ -399,7 +377,6 @@ impl Mul for Int {
     #[trusted]
     #[check(ghost)]
     #[ensures(result == self * other)]
-    #[allow(unused_variables)]
     fn mul(self, other: Int) -> Self {
         panic!()
     }
@@ -411,7 +388,6 @@ impl Div for Int {
     #[check(ghost)]
     #[requires(other != 0)]
     #[ensures(result == self / other)]
-    #[allow(unused_variables)]
     fn div(self, other: Int) -> Self {
         panic!()
     }
@@ -423,7 +399,6 @@ impl Rem for Int {
     #[check(ghost)]
     #[requires(other != 0)]
     #[ensures(result == self % other)]
-    #[allow(unused_variables)]
     fn rem(self, other: Int) -> Self {
         panic!()
     }
@@ -493,7 +468,6 @@ impl Invariant for NatInner {
 
 impl InhabitedInvariant for NatInner {
     #[logic]
-    #[ensures(result.invariant())]
     fn inhabits() -> Self {
         Self(0)
     }
@@ -513,9 +487,12 @@ pub struct Nat(Subset<NatInner>);
 
 impl View for Nat {
     type ViewTy = Int;
-    #[logic(open)]
+
+    /// The value of this number, as an [`Int`].
+    #[logic]
+    #[ensures(result >= 0)]
     fn view(self) -> Int {
-        self.to_int()
+        self.0.inner().0
     }
 }
 
@@ -530,10 +507,9 @@ impl Clone for Nat {
 impl Plain for Nat {
     #[check(ghost)]
     #[ensures(*result == *s)]
-    #[allow(unused_variables)]
     fn into_ghost(s: Snapshot<Self>) -> Ghost<Self> {
         ghost! {
-            let n: Snapshot<Int> = snapshot!(s.to_int());
+            let n: Snapshot<Int> = snapshot!(s@);
             let _ = snapshot!(Self::ext_eq);
             Self(Subset::new(NatInner(n.into_ghost().into_inner())))
         }
@@ -542,14 +518,8 @@ impl Plain for Nat {
 
 impl Nat {
     #[logic]
-    #[ensures(result >= 0)]
-    pub fn to_int(self) -> Int {
-        self.0.inner().0
-    }
-
-    #[logic]
     #[requires(n >= 0)]
-    #[ensures(result.to_int() == n)]
+    #[ensures(result@ == n)]
     pub fn new(n: Int) -> Nat {
         Nat(Subset::new_logic(NatInner(n)))
     }
@@ -558,7 +528,7 @@ impl Nat {
     #[ensures(#[trigger(self == other)] result == (self == other))]
     pub fn ext_eq(self, other: Self) -> bool {
         let _ = Subset::<NatInner>::inner_inj;
-        self.to_int() == other.to_int()
+        pearlite! { self@ == other@ }
     }
 }
 
@@ -567,7 +537,7 @@ impl AddLogic for Nat {
     #[logic]
     #[ensures(result@ == self@ + other@)]
     fn add_logic(self, other: Self) -> Self {
-        Self::new(self.to_int() + other.to_int())
+        pearlite! { Self::new(self@ + other@) }
     }
 }
 
@@ -576,33 +546,28 @@ impl MulLogic for Nat {
     #[logic]
     #[ensures(result@ == self@ * other@)]
     fn mul_logic(self, other: Self) -> Self {
-        Self::new(self.to_int() * other.to_int())
+        pearlite! { Self::new(self@ * other@) }
     }
 }
 
 impl PartialOrdLogic for Nat {
     #[logic(open)]
     fn lt_log(self, other: Self) -> bool {
-        self.to_int() < other.to_int()
+        pearlite! { self@ < other@ }
     }
 
     #[logic(open)]
     fn le_log(self, other: Self) -> bool {
-        self.to_int() <= other.to_int()
+        pearlite! { self@ <= other@ }
     }
 
     #[logic]
-    #[ensures(!(self < self))]
     fn irreflexive(self) {}
 
     #[logic]
-    #[requires(x < y)]
-    #[requires(y < z)]
-    #[ensures(x < z)]
     fn transitive(x: Self, y: Self, z: Self) {}
 
     #[logic(law)]
-    #[ensures((self <= other) == (self < other || self == other))]
     fn le_lt_log(self, other: Self) {
         let _ = Nat::ext_eq;
     }
@@ -610,7 +575,6 @@ impl PartialOrdLogic for Nat {
 
 impl OrdLogic for Nat {
     #[logic(law)]
-    #[ensures(self < other || self == other || other < self)]
     fn lt_log_total(self, other: Self) {}
 }
 
@@ -629,7 +593,6 @@ impl Invariant for PositiveInner {
 }
 impl InhabitedInvariant for PositiveInner {
     #[logic]
-    #[ensures(result.invariant())]
     fn inhabits() -> Self {
         Self(1int)
     }
@@ -645,9 +608,12 @@ impl Clone for PositiveInner {
 
 impl View for Positive {
     type ViewTy = Int;
-    #[logic(open)]
+
+    /// The value of this number, as an [`Int`].
+    #[logic]
+    #[ensures(result > 0)]
     fn view(self) -> Int {
-        self.to_int()
+        self.0.inner().0
     }
 }
 
@@ -662,10 +628,9 @@ impl Clone for Positive {
 impl Plain for Positive {
     #[check(ghost)]
     #[ensures(*result == *s)]
-    #[allow(unused_variables)]
     fn into_ghost(s: Snapshot<Self>) -> Ghost<Self> {
         ghost! {
-            let n: Snapshot<Int> = snapshot!(s.to_int());
+            let n: Snapshot<Int> = snapshot!(s@);
             let _ = snapshot!(Self::ext_eq);
             Self(Subset::new(PositiveInner(n.into_ghost().into_inner())))
         }
@@ -674,14 +639,8 @@ impl Plain for Positive {
 
 impl Positive {
     #[logic]
-    #[ensures(result > 0)]
-    pub fn to_int(self) -> Int {
-        self.0.inner().0
-    }
-
-    #[logic]
     #[requires(n > 0)]
-    #[ensures(result.to_int() == n)]
+    #[ensures(result@ == n)]
     pub fn new(n: Int) -> Self {
         Self(Subset::new_logic(PositiveInner(n)))
     }
@@ -690,7 +649,7 @@ impl Positive {
     #[ensures(#[trigger(self == other)] result == (self == other))]
     pub fn ext_eq(self, other: Self) -> bool {
         let _ = Subset::<PositiveInner>::inner_inj;
-        self.to_int() == other.to_int()
+        pearlite! { self@ == other@ }
     }
 }
 
@@ -700,7 +659,7 @@ impl AddLogic for Positive {
     #[logic]
     #[ensures(result@ == self@ + other@)]
     fn add_logic(self, other: Self) -> Self {
-        Self::new(self.to_int() + other.to_int())
+        pearlite! { Self::new(self@ + other@) }
     }
 }
 
@@ -710,33 +669,28 @@ impl MulLogic for Positive {
     #[logic]
     #[ensures(result@ == self@ * other@)]
     fn mul_logic(self, other: Self) -> Self {
-        Self::new(self.to_int() * other.to_int())
+        pearlite! { Self::new(self@ * other@) }
     }
 }
 
 impl PartialOrdLogic for Positive {
     #[logic(open)]
     fn lt_log(self, other: Self) -> bool {
-        self.to_int() < other.to_int()
+        pearlite! { self@ < other@ }
     }
 
     #[logic(open)]
     fn le_log(self, other: Self) -> bool {
-        self.to_int() <= other.to_int()
+        pearlite! { self@ <= other@ }
     }
 
     #[logic]
-    #[ensures(!(self < self))]
     fn irreflexive(self) {}
 
     #[logic]
-    #[requires(x < y)]
-    #[requires(y < z)]
-    #[ensures(x < z)]
     fn transitive(x: Self, y: Self, z: Self) {}
 
     #[logic(law)]
-    #[ensures((self <= other) == (self < other || self == other))]
     fn le_lt_log(self, other: Self) {
         let _ = Positive::ext_eq;
     }
@@ -744,7 +698,6 @@ impl PartialOrdLogic for Positive {
 
 impl OrdLogic for Positive {
     #[logic(law)]
-    #[ensures(self < other || self == other || other < self)]
     fn lt_log_total(self, other: Self) {
         let _ = Positive::ext_eq;
     }

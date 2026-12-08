@@ -56,23 +56,17 @@ impl PartialOrdLogic for Real {
     }
 
     #[logic]
-    #[ensures(!(self < self))]
     fn irreflexive(self) {}
 
     #[logic]
-    #[requires(x < y)]
-    #[requires(y < z)]
-    #[ensures(x < z)]
     fn transitive(x: Self, y: Self, z: Self) {}
 
     #[logic]
-    #[ensures((self <= other) == (self < other || self == other))]
     fn le_lt_log(self, other: Self) {}
 }
 
 impl OrdLogic for Real {
     #[logic]
-    #[ensures(self < other || self == other || other < self)]
     fn lt_log_total(self, other: Self) {}
 }
 
@@ -80,7 +74,6 @@ impl AddLogic for Real {
     type Output = Self;
     #[logic]
     #[builtin("real.Real.(+)")]
-    #[allow(unused_variables)]
     fn add_logic(self, other: Self) -> Self {
         dead
     }
@@ -90,7 +83,6 @@ impl SubLogic for Real {
     type Output = Self;
     #[logic]
     #[builtin("real.Real.(-)")]
-    #[allow(unused_variables)]
     fn sub_logic(self, other: Self) -> Self {
         dead
     }
@@ -100,7 +92,6 @@ impl MulLogic for Real {
     type Output = Self;
     #[logic]
     #[builtin("real.Real.(*)")]
-    #[allow(unused_variables)]
     fn mul_logic(self, other: Self) -> Self {
         dead
     }
@@ -110,7 +101,6 @@ impl DivLogic for Real {
     type Output = Self;
     #[logic]
     #[builtin("real.Real.(/)")]
-    #[allow(unused_variables)]
     fn div_logic(self, other: Self) -> Self {
         dead
     }
@@ -136,7 +126,6 @@ impl Invariant for PositiveRealInner {
 
 impl InhabitedInvariant for PositiveRealInner {
     #[logic]
-    #[ensures(result.invariant())]
     fn inhabits() -> Self {
         Self(Real::from_int(1))
     }
@@ -190,17 +179,12 @@ impl PartialOrdLogic for PositiveReal {
     }
 
     #[logic]
-    #[ensures(!(self < self))]
     fn irreflexive(self) {}
 
     #[logic]
-    #[requires(x < y)]
-    #[requires(y < z)]
-    #[ensures(x < z)]
     fn transitive(x: Self, y: Self, z: Self) {}
 
     #[logic(law)]
-    #[ensures((self <= other) == (self < other || self == other))]
     fn le_lt_log(self, other: Self) {
         let _ = PositiveReal::ext_eq;
     }
@@ -208,7 +192,6 @@ impl PartialOrdLogic for PositiveReal {
 
 impl OrdLogic for PositiveReal {
     #[logic(law)]
-    #[ensures(self < other || self == other || other < self)]
     fn lt_log_total(self, other: Self) {
         let _ = PositiveReal::ext_eq;
     }

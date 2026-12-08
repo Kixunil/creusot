@@ -81,24 +81,20 @@ impl<I: IteratorSpec, B, F: FnMut(I::Item) -> Option<B>> IteratorSpec for Filter
             // Interestingly, Z3 guesses `f` quite readily but gives up *totally* on `s`. However, the addition of the final assertions on the correctness of the values
             // blocks z3's guess for `f`.
             exists<s: Seq<I::Item>, f: Mapping<Int, Int>> self.iter().produces(s, succ.iter()) &&
-                (forall<i> 0 <= i && i < visited.len() ==> 0 <= f.get(i) && f.get(i) < s.len()) &&
+                (forall<i> 0 <= i && i < visited.len() ==> 0 <= f[i] && f[i] < s.len()) &&
                 // `f` is a monotone mapping
-                (forall<i, j> 0 <= i && i < j && j < visited.len() ==> f.get(i) < f.get(j)) &&
+                (forall<i, j> 0 <= i && i < j && j < visited.len() ==> f[i] < f[j]) &&
                 // `f` points to elements produced in `s` (by the underlying `iter`) for which the predicate `self.func()` returned `Some`.
-                (forall<i> 0 <= i && i < visited.len() ==> self.func().postcondition_mut((s[f.get(i)],), self.func(), Some(visited[i]))) &&
+                (forall<i> 0 <= i && i < visited.len() ==> self.func().postcondition_mut((s[f[i]],), self.func(), Some(visited[i]))) &&
                 // For other elements not in the image of `f`, the predicate `self.func()` returned `None`.
                 (forall<j> 0 <= j && j < s.len()
-                    ==> (!exists<i> 0 <= i && i < visited.len() && f.get(i) == j) == self.func().postcondition_mut((s[j],), self.func(), None))
+                    ==> (!exists<i> 0 <= i && i < visited.len() && f[i] == j) == self.func().postcondition_mut((s[j],), self.func(), None))
         }
     }
 
     #[logic(law)]
-    #[ensures(self.produces(Seq::empty(), self))]
     fn produces_refl(self) {}
 
     #[logic(law)]
-    #[requires(a.produces(ab, b))]
-    #[requires(b.produces(bc, c))]
-    #[ensures(a.produces(ab.concat(bc), c))]
     fn produces_trans(a: Self, ab: Seq<Self::Item>, b: Self, bc: Seq<Self::Item>, c: Self) {}
 }

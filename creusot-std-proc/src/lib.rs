@@ -12,6 +12,12 @@
 
 use proc_macro::TokenStream as TS1;
 
+// The `creusot-deps` feature enables these dependencies even when they are unused,
+// so that Rust builds and Creusot builds share the same dependency graph and
+// Cargo doesn't warn about unused dependencies.
+#[cfg(all(feature = "creusot-deps", not(feature = "creusot")))]
+use {pearlite_syn as _, uuid as _};
+
 mod common;
 
 /// Macro implementations used by `cargo creusot`.
@@ -67,6 +73,7 @@ proc_macro_attributes! {
     constant
     logic_alias
     prophetic_alias
+    unspecified
 }
 
 macro_rules! proc_macros {
@@ -87,6 +94,7 @@ proc_macros! {
     pearlite
     extern_spec
     declare_namespace
+    erase
 }
 
 #[proc_macro_derive(DeepModel, attributes(DeepModelTy))]
@@ -96,7 +104,7 @@ pub fn derive_deep_model(tokens: TS1) -> TS1 {
 }
 
 #[cfg(feature = "creusot")]
-#[proc_macro_derive(Clone)]
+#[proc_macro_derive(Clone, attributes(use_DeepModel))]
 pub fn derive_clone(tokens: TS1) -> TS1 {
     creusot::derive_clone(tokens)
 }

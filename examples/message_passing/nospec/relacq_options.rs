@@ -1,7 +1,7 @@
 // COMASKIP
 
 #![feature(sync_unsafe_cell)]
-#![allow(creusot::contractless_external_function)]
+#![allow(creusot::unspecified_function)]
 
 use std::{
     cell::SyncUnsafeCell,
@@ -9,9 +9,8 @@ use std::{
     thread,
 };
 
-use creusot_std::{prelude::erasure, std::sync::SyncViewExt};
+use creusot_std::std::sync::SyncViewExt;
 
-#[erasure(spec::message_passing)]
 pub fn message_passing() {
     let flag = AtomicBool::new(false);
     let data = SyncUnsafeCell::new(0i32);
@@ -31,6 +30,9 @@ pub fn message_passing() {
     });
 }
 
-mod spec {
+pub mod spec {
     include!("../relacq_options.rs");
+    erase! {
+        fn message_passing => super::message_passing;
+    }
 }

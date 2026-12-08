@@ -24,7 +24,6 @@ impl Symmetric for () {
     }
 
     #[logic(open, law)]
-    #[ensures(a.op(b) == b.op(a))]
     fn reflexive(a: Self, b: Self) {}
 }
 

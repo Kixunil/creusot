@@ -21,13 +21,12 @@ impl<K, V: RA> RA for FMap<K, V> {
     }
 
     #[logic(open)]
-    #[ensures(result == (exists<factor> self.op(factor) == Some(other)))]
     fn incl(self, other: Self) -> bool {
         pearlite! {
             let r = forall<k: K> self.lookup(k).incl(other.lookup(k));
 
             proof_assert!(r ==> {
-                let factor = other.filter_map(|(k, vo): (K, V)|
+                let factor = other.filter_map(|(k, vo)|
                     if self.lookup(k).incl(Some(vo)) {
                         Some(vo).factor(self.lookup(k))
                     } else { None }
@@ -53,7 +52,6 @@ impl<K, V: RA> RA for FMap<K, V> {
     }
 
     #[logic(law)]
-    #[ensures(a.op(b) == b.op(a))]
     fn commutative(a: Self, b: Self) {
         proof_assert!(match (a.op(b), b.op(a)) {
             (Some(ab), Some(ba)) => ab.ext_eq(ba),
@@ -63,7 +61,6 @@ impl<K, V: RA> RA for FMap<K, V> {
     }
 
     #[logic]
-    #[ensures(a.op(b).and_then_logic(|ab: Self| ab.op(c)) == b.op(c).and_then_logic(|bc| a.op(bc)))]
     fn associative(a: Self, b: Self, c: Self) {
         match (a.op(b), b.op(c)) {
             (Some(ab), Some(bc)) => match (ab.op(c), a.op(bc)) {
@@ -76,34 +73,20 @@ impl<K, V: RA> RA for FMap<K, V> {
 
     #[logic(open)]
     fn core(self) -> Option<Self> {
-        Some(self.filter_map(|(_, v): (K, V)| v.core()))
+        Some(self.filter_map(|(_, v)| v.core()))
     }
 
     #[logic]
-    #[requires(self.core() != None)]
-    #[ensures({
-        let c = self.core().unwrap_logic();
-        c.op(c) == Some(c)
-    })]
-    #[ensures(self.core().unwrap_logic().op(self) == Some(self))]
     fn core_idemp(self) {
         self.core_total_idemp()
     }
 
     #[logic]
-    #[requires(i.op(i) == Some(i))]
-    #[requires(i.op(self) == Some(self))]
-    #[ensures(match self.core() {
-        Some(c) => i.incl(c),
-        None => false,
-    })]
     fn core_is_maximal_idemp(self, i: Self) {
         let _ = V::core_is_maximal_idemp;
     }
 
     #[logic(open)]
-    #[ensures(result == (forall<x, y> self.op(x) != None ==>
-        self.op(x) == self.op(y) ==> x == y))]
     fn cancelable(self) -> bool {
         proof_assert!(
             (forall<x, y> self.op(x) != None ==> self.op(x) == self.op(y) ==> x == y) ==>
@@ -134,21 +117,17 @@ impl<K, V: RA> RA for FMap<K, V> {
 
 impl<K, V: RA> UnitRA for FMap<K, V> {
     #[logic(open)]
-    #[ensures(forall<x: Self> #[trigger(x.op(result))] x.op(result) == Some(x))]
     fn unit() -> Self {
         proof_assert!(forall<x: Self> x.op(Self::empty()).unwrap_logic().ext_eq(x));
         Self::empty()
     }
 
     #[logic(open)]
-    #[ensures(self.core() == Some(result))]
     fn core_total(self) -> Self {
-        self.filter_map(|(_, v): (K, V)| v.core())
+        self.filter_map(|(_, v)| v.core())
     }
 
     #[logic]
-    #[ensures(self.core_total().op(self.core_total()) == Some(self.core_total()))]
-    #[ensures(self.core_total().op(self) == Some(self))]
     fn core_total_idemp(self) {
         let _ = V::core_idemp;
         let c = self.core_total();
@@ -162,7 +141,7 @@ impl<K, V: RA> FMap<K, V> {
     #[requires(forall<k: K> self.lookup(k).op(other.lookup(k)) != None)]
     #[ensures(forall<k: K> Some(result.lookup(k)) == self.lookup(k).op(other.lookup(k)))]
     pub fn total_op(self, other: Self) -> Self {
-        self.merge(other, |(x, y): (V, V)| match x.op(y) {
+        self.merge(other, |(x, y)| match x.op(y) {
             Some(r) => r,
             _ => any(),
         })
@@ -186,7 +165,6 @@ impl<K, V: RA> LocalUpdate<FMap<K, V>> for FMapInsertLocalUpdate<K, V> {
     }
 
     #[logic]
-    #[allow(unused)]
     #[requires(self.premise(from_auth, from_frag))]
     #[requires(Some(from_frag).op(frame) == Some(Some(from_auth)))]
     #[ensures({
@@ -231,7 +209,6 @@ impl<K, V: RA, U: LocalUpdate<V>> LocalUpdate<FMap<K, V>> for FMapKeyLocalUpdate
     }
 
     #[logic]
-    #[allow(unused)]
     #[requires(self.premise(from_auth, from_frag))]
     #[requires(Some(from_frag).op(frame) == Some(Some(from_auth)))]
     #[ensures({

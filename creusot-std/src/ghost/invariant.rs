@@ -65,8 +65,6 @@
 //! For now, [`Tokens`] must be explicitely passed to [`open`](NonAtomicInvariant::open).
 //! We plan to relax this limitation at some point.
 
-#![allow(unused_variables)]
-
 use crate::{
     ghost::{FnGhost, Plain},
     invariant::{GuardRef, Guarded},
@@ -111,13 +109,14 @@ impl Plain for Namespace {
     #[trusted]
     #[ensures(*result == *snap)]
     #[check(ghost)]
-    #[allow(unused_variables)]
     fn into_ghost(snap: Snapshot<Self>) -> Ghost<Self> {
         Ghost::conjure()
     }
 }
 
 /// Invariant tokens.
+///
+/// The [view](View::view) (`@`) of a token is the set of namespaces it contains.
 ///
 /// This is given at the start of the program, and must be passed along to
 /// [NonAtomicInvariant::open] to prevent opening invariant reentrantly.
@@ -142,14 +141,6 @@ impl Plain for Namespace {
 pub struct Tokens<'a>(PhantomData<&'a ()>, PhantomData<*mut ()>);
 
 impl<'a> Tokens<'a> {
-    /// Get the underlying set of namespaces of this token.
-    ///
-    /// Also accessible via the [`view`](View::view) (`@`) operator.
-    #[logic(opaque)]
-    pub fn namespaces(self) -> Set<Namespace> {
-        dead
-    }
-
     /// Get the tokens for all the namespaces.
     ///
     /// This is only callable _once_, in `main`.
@@ -209,7 +200,7 @@ impl<'a> Tokens<'a> {
     #[trusted]
     #[requires(self.contains(*ns))]
     #[ensures(result.0.contains(*ns))]
-    #[ensures(result.1.namespaces() == self.namespaces().remove(*ns))]
+    #[ensures(result.1@ == self@.remove(*ns))]
     #[check(ghost)]
     pub fn split(self, ns: Snapshot<Namespace>) -> (Tokens<'a>, Tokens<'a>) {
         (Tokens(PhantomData, PhantomData), Tokens(PhantomData, PhantomData))
@@ -217,15 +208,17 @@ impl<'a> Tokens<'a> {
 
     #[logic(open)]
     pub fn contains(self, namespace: Namespace) -> bool {
-        self.namespaces().contains(namespace)
+        pearlite! { self@.contains(namespace) }
     }
 }
 
 impl View for Tokens<'_> {
     type ViewTy = Set<Namespace>;
-    #[logic(open, inline)]
+
+    /// The set of namespaces contained in this token.
+    #[logic(opaque)]
     fn view(self) -> Set<Namespace> {
-        self.namespaces()
+        dead
     }
 }
 
@@ -463,7 +456,7 @@ impl<T: Protocol> AtomicInvariant<T> {
 pub struct NonAtomicInvariant<T: Protocol>(PhantomData<*mut T>);
 
 #[trusted]
-unsafe impl<T: Protocol> Send for NonAtomicInvariant<T> {}
+unsafe impl<T: Protocol + Send> Send for NonAtomicInvariant<T> {}
 
 /// Guard for [`NonAtomicInvariant::open`].
 ///

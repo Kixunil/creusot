@@ -6,7 +6,7 @@ use creusot_std::{
     logic::{
         FMap, Id,
         ra::{
-            RA, UnitRA,
+            RA,
             agree::Ag,
             view::{View as ViewRA, ViewRel, ViewUpdateInsert},
         },
@@ -36,18 +36,12 @@ impl<K, V> ViewRel for MapRelation<K, V> {
     }
 
     #[logic(law)]
-    #[requires(Self::rel(a, f1))]
-    #[requires(f2.incl(f1))]
-    #[ensures(Self::rel(a, f2))]
     fn rel_mono(a: Option<Self::Auth>, f1: Self::Frag, f2: Self::Frag) {}
 
     #[logic(law)]
-    #[requires(Self::rel(a, f))]
-    #[ensures(Self::rel(None, f))]
     fn rel_none(a: Option<Self::Auth>, f: Self::Frag) {}
 
     #[logic(law)]
-    #[ensures(Self::rel(a, Self::Frag::unit()))]
     fn rel_unit(a: Option<Self::Auth>) {}
 }
 
@@ -67,14 +61,14 @@ pub struct Fragment<K, V>(FMapView<K, V>, Snapshot<K>, Snapshot<V>);
 impl<K, V> Invariant for Authority<K, V> {
     #[logic]
     fn invariant(self) -> bool {
-        pearlite! { self.0@.auth() != None }
+        pearlite! { self.0.val().auth() != None }
     }
 }
 impl<K, V> Invariant for Fragment<K, V> {
     #[logic]
     fn invariant(self) -> bool {
         pearlite! {
-            ViewRA::new_frag(FMap::singleton(*self.1, Ag(*self.2))).incl(self.0@)
+            ViewRA::new_frag(FMap::singleton(*self.1, Ag(*self.2))).incl(self.0.val())
         }
     }
 }
@@ -85,7 +79,7 @@ impl<K, V> View for Authority<K, V> {
     /// Get the authoritative version of the map.
     #[logic]
     fn view(self) -> FMap<K, V> {
-        pearlite! { self.0@.auth().unwrap_logic() }
+        self.0.val().auth().unwrap_logic()
     }
 }
 impl<K, V> View for Fragment<K, V> {
@@ -121,7 +115,6 @@ impl<K, V> Authority<K, V> {
     #[ensures(result@ == (*k, *v))]
     #[ensures(result.id() == self.id())]
     #[check(ghost)]
-    #[allow(unused_variables)]
     pub fn insert(&mut self, k: Snapshot<K>, v: Snapshot<V>) -> Fragment<K, V> {
         let auth = snapshot!(self@.add(*k, *v));
         let frag = snapshot!(FMap::singleton(*k, Ag(*v)));
@@ -138,10 +131,9 @@ impl<K, V> Authority<K, V> {
     #[requires(self.id() == frag.id())]
     #[ensures(self@.lookup(frag@.0) == Some(frag@.1))]
     #[check(ghost)]
-    #[allow(unused_variables)]
     pub fn contains(&self, frag: &Fragment<K, V>) {
         let new_resource = self.0.join_shared(&frag.0);
-        proof_assert!(new_resource@.frag().lookup(frag@.0) == Some(Ag(frag@.1)));
+        proof_assert!(new_resource.val().frag().lookup(frag@.0) == Some(Ag(frag@.1)));
     }
 }
 impl<K, V> Fragment<K, V> {

@@ -51,8 +51,10 @@ attribute_functions! {
     [creusot::spec]                             => is_spec
     [creusot::spec::erasure]                    => is_erasure
     [creusot::spec::erasure_type]               => is_erasure_type
+    [creusot::spec::erasure_fn]                 => is_erasure_fn
     [creusot::spec::invariant]                  => is_invariant
     [creusot::spec::variant]                    => is_variant
+    [creusot::spec::unspecified]                => is_unspecified
     [creusot::spec::variant::loop_]             => is_loop_variant
     [creusot::before_loop]                      => is_before_loop
     [creusot::spec::assert]                     => is_assertion
@@ -294,6 +296,12 @@ fn parse_trusted_positive(tokens: &TokenStream) -> Vec<Symbol> {
     params
 }
 
+/// Check whether `attr` is a tool attribute with the given path.
+pub(crate) fn tool_attr_path_matches(attr: &Attribute, path: &[&str]) -> bool {
+    matches!(attr, Attribute::Tool { item, .. }
+        if item.path.segments.iter().map(Symbol::as_str).eq(path.iter().copied()))
+}
+
 fn get_attrs<'tcx>(tcx: TyCtxt<'tcx>, def_id: DefId, path: &[&str]) -> Vec<&'tcx AttrItem> {
     let path = path.iter().map(|s| Symbol::intern(s)).collect::<Vec<_>>();
     #[expect(deprecated, reason = "not actually deprecated for unparsed tool attributes")]
@@ -301,7 +309,7 @@ fn get_attrs<'tcx>(tcx: TyCtxt<'tcx>, def_id: DefId, path: &[&str]) -> Vec<&'tcx
     attrs
         .into_iter()
         .filter_map(|attr| {
-            if let &Attribute::Unparsed(ref u) = attr
+            if let Attribute::Tool { item: u, .. } = attr
                 && u.path.segments.iter().eq(&path)
             {
                 Some(&**u)

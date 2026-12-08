@@ -56,23 +56,17 @@ impl PartialOrdLogic for PeanoInt {
     }
 
     #[logic]
-    #[ensures(!(self < self))]
     fn irreflexive(self) {}
 
     #[logic]
-    #[requires(x < y)]
-    #[requires(y < z)]
-    #[ensures(x < z)]
     fn transitive(x: Self, y: Self, z: Self) {}
 
     #[logic]
-    #[ensures((self <= other) == (self < other || self == other))]
     fn le_lt_log(self, other: Self) {}
 }
 
 impl OrdLogic for PeanoInt {
     #[logic]
-    #[ensures(self < other || self == other || other < self)]
     fn lt_log_total(self, other: Self) {}
 }
 

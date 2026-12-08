@@ -152,9 +152,6 @@ mod statuses {
 
     impl ord::SemiLattice for StatusWithView {
         #[logic]
-        #[ensures(self <= result)]
-        #[ensures(other <= result)]
-        #[ensures(forall<r> self <= r ==> other <= r ==> result <= r)]
         fn join(self, other: Self) -> Self {
             match self.status.cmp_log(other.status) {
                 Ordering::Less => other,
@@ -733,8 +730,7 @@ impl<T> Queue<T> {
         let (tail, tail_own) = AtomicUsize::new(0, tail_view.borrow_mut());
         let tail_ts = snapshot!(such_that(|t| tail_own.val().contains(&t)));
 
-        let statuses_mono_auth_wards =
-            snapshot!(statuses_mono_auth.map(|x: statuses::Authority| x.id()));
+        let statuses_mono_auth_wards = snapshot!(statuses_mono_auth.map(|x| x.id()));
 
         let (values_auth, values_frag) = ghost!(
             state::Authority::alloc(

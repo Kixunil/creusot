@@ -18,8 +18,8 @@ use rustc_index::IndexVec;
 use rustc_middle::{
     mir::Mutability,
     ty::{
-        BorrowKind, CapturedPlace, ClosureKind, EarlyBinder, GenericArg, GenericArgsRef, Ty,
-        TyCtxt, TyKind, UpvarCapture,
+        BorrowKind, CapturedPlace, ClosureKind, EarlyBinder, GenericArg, GenericArgs, Ty, TyCtxt,
+        TyKind, UpvarCapture,
     },
 };
 use std::{assert_matches, iter::once};
@@ -126,7 +126,7 @@ pub(crate) fn closure_pre<'tcx>(
 
         let params = once(self_arg).chain(arg_vars.clone()).collect();
         pre = Term {
-            kind: TermKind::Precondition { item: def_id.into(), subst, params },
+            kind: TermKind::Precondition { item: def_id.into(), subst: *subst, params },
             ty: ctx.types.bool,
             span: ctx.def_span(def_id),
         };
@@ -230,7 +230,7 @@ pub(crate) fn closure_post<'tcx>(
                 let bor_self = self_.clone().shr_ref(ctx.tcx);
                 let params = once(bor_self).chain(arg_vars.clone()).chain([result]).collect();
                 post = Term {
-                    kind: TermKind::Postcondition { item: def_id.into(), subst, params },
+                    kind: TermKind::Postcondition { item: def_id.into(), subst: *subst, params },
                     ty: ctx.types.bool,
                     span: ctx.def_span(def_id),
                 };
@@ -248,7 +248,7 @@ pub(crate) fn closure_post<'tcx>(
                 let params =
                     once(bor_self.clone()).chain(arg_vars.clone()).chain([result]).collect();
                 post = Term {
-                    kind: TermKind::Postcondition { item: def_id.into(), subst, params },
+                    kind: TermKind::Postcondition { item: def_id.into(), subst: *subst, params },
                     ty: ctx.types.bool,
                     span: ctx.def_span(def_id),
                 };
@@ -286,7 +286,7 @@ pub(crate) fn closure_post<'tcx>(
                 let params = once(self_.clone()).chain(arg_vars.clone()).chain([result]).collect();
                 to_resolve = vec![];
                 post = Term {
-                    kind: TermKind::Postcondition { item: def_id.into(), subst, params },
+                    kind: TermKind::Postcondition { item: def_id.into(), subst: *subst, params },
                     ty: ctx.types.bool,
                     span: ctx.def_span(def_id),
                 }
@@ -322,7 +322,7 @@ pub(crate) fn ctor_pre<'tcx>(
     ctx: &TranslationCtx<'tcx>,
     scope: DefId,
     def_id: DefId,
-    subst: GenericArgsRef<'tcx>,
+    subst: GenericArgs<'tcx>,
     args: Term<'tcx>,
 ) -> Term<'tcx> {
     let typing_env = ctx.typing_env(scope);
@@ -348,7 +348,7 @@ pub(crate) fn ctor_post<'tcx>(
     ctx: &TranslationCtx<'tcx>,
     scope: DefId,
     def_id: DefId,
-    subst: GenericArgsRef<'tcx>,
+    subst: GenericArgs<'tcx>,
     args: Term<'tcx>,
     res: Term<'tcx>,
 ) -> Term<'tcx> {
@@ -385,7 +385,9 @@ struct ClosSubstState<'a, 'tcx> {
 }
 
 impl<'a, 'tcx> TermVisitorMut<'tcx> for ClosSubstState<'a, 'tcx> {
-    fn visit_mut_term(&mut self, term: &mut Term<'tcx>) {
+    type Error = !;
+
+    fn visit_mut_term(&mut self, term: &mut Term<'tcx>) -> Result<(), !> {
         match &mut term.kind {
             TermKind::Old { term:t } => {
                 if self.old {
@@ -395,7 +397,7 @@ impl<'a, 'tcx> TermVisitorMut<'tcx> for ClosSubstState<'a, 'tcx> {
                     self.tcx.fatal_error(term.span, "The `old` modifier should only be used in #[ensures(..)] clauses of closures.").emit()
                 }
                 self.old = true;
-                self.visit_mut_term(t);
+                self.visit_mut_term(t)?;
                 *term = std::mem::replace(t, /* Dummy */ Term::unit(self.tcx));
                 self.old = false;
             }
@@ -405,8 +407,9 @@ impl<'a, 'tcx> TermVisitorMut<'tcx> for ClosSubstState<'a, 'tcx> {
                     term.span,
                     "Use of a closure capture in an #[ensures(..)] clause, but it is consumed by the closure.",
                 ).emit(),
-            _ => super_visit_mut_term(term, self),
+            _ => return super_visit_mut_term(term, self),
         }
+        Ok(())
     }
 }
 
@@ -492,6 +495,6 @@ impl<'tcx> ClosSubst<'tcx> {
     }
 
     pub(crate) fn subst(&self, tcx: TyCtxt<'tcx>, term: &mut Term<'tcx>) {
-        ClosSubstState { tcx, subst: self, old: false }.visit_mut_term(term);
+        let Ok(()) = ClosSubstState { tcx, subst: self, old: false }.visit_mut_term(term);
     }
 }

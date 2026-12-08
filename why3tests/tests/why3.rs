@@ -1,11 +1,12 @@
 use clap::Parser;
 use regex::Regex;
+use roxmltree::{Document, ParsingOptions};
 use std::{
     env,
-    fs::File,
+    fs::{File, read_to_string},
     io::{BufRead, BufReader, IsTerminal, Write},
     os::unix::fs::symlink,
-    path::PathBuf,
+    path::{Path, PathBuf},
     process::{Command, exit},
 };
 use termcolor::*;
@@ -220,11 +221,22 @@ fn main() {
         why3
     };
 
-    // Run default tests as a single why3find invocation
-    if !default_tests.is_empty() {
-        writeln!(out, "Default tests ({} files)...", default_tests.len()).unwrap();
+    // Run default tests with why3find, by chunks of at most `CHUNK_SIZE` files: a single
+    // why3find process keeps in memory the data of all the files it is given that are not
+    // completed yet, which takes many GB on the whole test suite. Files are interleaved (file `j`
+    // goes to chunk `j % nchunks`) so that the files of a directory, which tend to have similar
+    // sizes (e.g. the large files of `examples/`), are spread across chunks.
+    const CHUNK_SIZE: usize = 500;
+    let nchunks = default_tests.len().div_ceil(CHUNK_SIZE);
+    for i in 0..nchunks {
+        if args.fail_early && !success {
+            break;
+        }
+        let chunk: Vec<_> = default_tests.iter().skip(i).step_by(nchunks).collect();
+        writeln!(out, "Default tests, chunk {}/{nchunks} ({} files)...", i + 1, chunk.len())
+            .unwrap();
         // `spawn` to inherit stdout
-        let result = why3find().args(default_tests).spawn().unwrap().wait().unwrap();
+        let result = why3find().args(chunk).spawn().unwrap().wait().unwrap();
         success &= result.success();
     }
 
@@ -303,6 +315,19 @@ fn main() {
                     out.reset().unwrap();
                     success = false;
                     continue;
+                }
+                // Replaying a failing proof waits for all its timeouts: keep them short.
+                if should_fail {
+                    let n = long_timeouts(&sessionfile);
+                    if n > 0 {
+                        write!(out, "{current}").unwrap();
+                        out.set_color(ColorSpec::new().set_fg(Some(orange))).unwrap();
+                        writeln!(&mut out, "{n} timed out proof attempt(s) with a time limit > 1s")
+                            .unwrap();
+                        out.reset().unwrap();
+                        success = false;
+                        continue;
+                    }
                 }
 
                 // There is a session directory. Try to replay the session.
@@ -441,6 +466,31 @@ fn changed_comas(from: &str) -> Vec<PathBuf> {
             }
         })
         .collect()
+}
+
+/// Number of timed out proof attempts with a time limit above 1s (or without time limit) in a
+/// Why3 session.
+fn long_timeouts(session: &Path) -> usize {
+    let text = read_to_string(session).unwrap();
+    let options = ParsingOptions { allow_dtd: true, ..Default::default() };
+    let doc = Document::parse_with_options(&text, options).unwrap();
+    let default_limit = |id| {
+        doc.descendants()
+            .find(|n| n.has_tag_name("prover") && n.attribute("id") == Some(id))
+            .and_then(|p| p.attribute("timelimit"))
+    };
+    doc.descendants()
+        .filter(|n| n.has_tag_name("proof"))
+        .filter(|p| {
+            p.children()
+                .any(|r| r.has_tag_name("result") && r.attribute("status") == Some("timeout"))
+        })
+        .filter(|p| {
+            let limit =
+                p.attribute("timelimit").or_else(|| default_limit(p.attribute("prover").unwrap()));
+            limit.is_none_or(|l| l.parse::<f64>().unwrap() > 1.0)
+        })
+        .count()
 }
 
 enum Obsolete {

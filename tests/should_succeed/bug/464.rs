@@ -28,7 +28,6 @@ impl Trait for Struct {
     type Assoc = AssocStruct;
 
     #[logic(open)]
-    #[ensures(result ==> assoc.invariant())]
     fn invariant(self, assoc: AssocStruct) -> bool {
         true
     }

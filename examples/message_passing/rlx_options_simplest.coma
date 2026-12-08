@@ -61,7 +61,7 @@ module M_message_passing
   axiom len_Int_spec: forall self: t_FMap_Int_tup2_bool_SyncView [len_Int self]. ge_log_Int (len_Int self) 0
   
   function lookup_Int [@inline:trivial] (self: t_FMap_Int_tup2_bool_SyncView) (k: int) : t_Option_tup2_bool_SyncView =
-    Map.get (to_mapping_Int self) k
+    (@) (to_mapping_Int self) k
   
   meta "rewrite_def" function lookup_Int
   
@@ -348,9 +348,9 @@ module M_message_passing
   
   meta "rewrite_def" predicate contains_Namespace
   
-  function namespaces (self: t_Tokens) : Set.set t_Namespace
+  function view_Tokens (self: t_Tokens) : Set.set t_Namespace
   
-  predicate contains (self: t_Tokens) (namespace: t_Namespace) = contains_Namespace (namespaces self) namespace
+  predicate contains (self: t_Tokens) (namespace: t_Namespace) = contains_Namespace (view_Tokens self) namespace
   
   predicate inv_refmut_MPInv [@inline:trivial] (_1: MutBorrow.t t_MPInv) = true
   

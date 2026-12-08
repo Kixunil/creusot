@@ -1,6 +1,7 @@
 {
   # Dependencies
   creusot,
+  pkgsStatic,
 
   # Librairies
   symlinkJoin,
@@ -13,13 +14,14 @@
 }:
 let
   solvers =
-    with creusot;
+    with pkgsStatic.creusot;
     (if isFree then [ alt-ergo-free ] else [ alt-ergo ])
     ++ [
+      creusot.colibri2
       cvc4
       cvc5
-      why3
-      why3find
+      creusot.why3
+      creusot.why3find
       z3
     ];
 
